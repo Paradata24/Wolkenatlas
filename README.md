@@ -373,13 +373,13 @@ Ein Ort ist **Startplatz**, **Landeplatz**, **Übungsgelände** (fürs Groundhan
 steht in der Karte als blitzblauer HMS-Karabiner statt als Punkt, ist immer blitzblau (nie
 orange oder gestrichelt für „noch kein Flug“), hat keine Startrichtungen und erscheint bei
 keinem Flug in der Auswahl von Start- oder Landeplatz — auch nicht beim Groundhandling.
-Im Filter über der Karte lässt er sich mit „Alpin“ ein- und ausblenden.
+Im Filter über der Karte lässt er sich mit „Alpin“ ein- und ausblenden; beim Öffnen ist er aus.
 
 **Family Spot** ist ein Ausflugsziel mit der Familie — Badesee, Spielplatz, Hütte und
 Ähnliches. Er verhält sich wie ein Alpin-Ort, nur mit eigenem Zeichen: ein **violettes Herz**
 statt eines Punkts, immer violett (nie orange oder gestrichelt), keine Startrichtungen, und
 bei keinem Flug in der Auswahl — auch nicht beim Groundhandling. Im Filter heißt der Knopf
-„Family“. Damit er gespeichert werden kann, muss die Datenbank die Art kennen (SQL siehe
+„Family“; beim Öffnen ist er aus. Damit er gespeichert werden kann, muss die Datenbank die Art kennen (SQL siehe
 „Später dazugekommene Felder“).
 
 Wer an einem Platz startet *und* landet, legt dafür **zwei Punkte** an — einen Startplatz
@@ -543,7 +543,11 @@ Von links nach rechts:
   mindestens ein Flug dort). *W* + *Neue* heißt also: „neue Startplätze, die bei Westwind
   gehen“.
 - **Zeigen** — *Start*, *Landung*, *Übung*, *Alpin*, *Family*: welche Arten von Orten zu sehen sind.
-  Anfangs sind alle fünf an; ein Klick blendet eine Art aus, ein zweiter wieder ein.
+  **Beim Öffnen sind nur die Orte zum Fliegen an** (*Start*, *Landung*, *Übung*); *Alpin* und
+  *Family* sind aus und werden erst mit einem Klick eingeblendet. Das gilt als Grundzustand —
+  die Filterzeile meldet dann nichts als „eingestellt“, und *Zurücksetzen* kehrt genau dahin
+  zurück. Wer einen Ort einer ausgeblendeten Art speichert (etwa einen neuen Family Spot),
+  dem wird diese Art von selbst eingeblendet, damit der Ort nicht verschwindet. Sonst gilt: ein Klick blendet eine Art aus, ein zweiter wieder ein.
 - **Ort suchen** — schon beim ersten Buchstaben klappt unter dem Feld eine **Liste mit
   passenden Orten** auf, wie man es von vielen Webseiten kennt. Bei „S“ stehen oben die Orte,
   deren Name mit S beginnt, danach die, bei denen ein späteres Wort mit S beginnt („Monte
@@ -555,7 +559,8 @@ Von links nach rechts:
   weil der Filter Orte ausblendet, sagt die Liste das.
 - **Höhe (m)** — ab / bis. Orte, deren Höhe noch nicht bekannt ist, fallen dabei heraus;
   ein kurzer Satz unter der Leiste sagt, wie viele das sind.
-- Ganz rechts **Zurücksetzen** (alle Orte wieder sichtbar).
+- Ganz rechts **Zurücksetzen** (zurück zum Grundzustand: alle Orte zum Fliegen sichtbar,
+  Alpin und Family aus).
 
 Die Leiste steht **immer in einer einzigen Zeile** — egal, was eingestellt ist. Reicht die
 Breite der Karte dafür nicht (Handy, schmales Fenster oder wenn rechts das Formular offen

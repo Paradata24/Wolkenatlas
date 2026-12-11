@@ -1115,7 +1115,13 @@ let kartePasst = false;
 const ALLETYPEN = ['start','land','ground','alpin','family'];
 /* Der Filter über den Orten: Höhe von/bis, Eintrag im Flugbuch, Startrichtungen.
    Leer beziehungsweise „alle“ heißt: kein Filter, alle Orte sind zu sehen. */
-const F = { typen:[...ALLETYPEN], min:'', max:'', log:'alle', dirs:[] };
+/* Beim Öffnen sind nur die Orte zum Fliegen an. Alpin-Orte und Family Spots
+   blendet erst ein Klick auf „Alpin“ bzw. „Family“ im Filter ein. */
+const STANDARDTYPEN = ['start','land','ground'];
+const F = { typen:[...STANDARDTYPEN], min:'', max:'', log:'alle', dirs:[] };
+/* Weichen die gewählten Arten vom Standard ab? Nur dann gilt das als Filter. */
+const artenGeaendert = () => F.typen.length !== STANDARDTYPEN.length
+  || STANDARDTYPEN.some(t => !F.typen.includes(t));
 
 const pad = n => String(n).padStart(2,'0');
 const fmt = m => { const v = +m || 0; return Math.floor(v/60) + ':' + pad(v%60); };
@@ -2386,14 +2392,14 @@ function syncExtraFelder(){
 function syncForm(){ syncRose(); syncExtraFelder(); }
 
 /* ---------- Filter über den Orten ---------- */
-const filterAn = () => F.typen.length < ALLETYPEN.length
+const filterAn = () => artenGeaendert()
                     || F.min !== '' || F.max !== '' || F.log !== 'alle' || F.dirs.length > 0;
 
 function passtFilter(p){
   const n = fluegeAn(p.id);
   /* Art des Orts — nur die angewählten Arten bleiben stehen. Eine alte Art, die
      es im Filter nicht gibt, ist nur zu sehen, solange alle Arten angewählt sind. */
-  if (F.typen.length < ALLETYPEN.length && !F.typen.includes(p.type)) return false;
+  if (ALLETYPEN.includes(p.type) && !F.typen.includes(p.type)) return false;
   if (F.log === 'mit'  && !n) return false;
   if (F.log === 'ohne' &&  n) return false;
   if (F.min !== '' || F.max !== ''){
@@ -2457,7 +2463,7 @@ window.applyFilter = () => {
 
 
 window.resetFilter = () => {
-  F.typen = [...ALLETYPEN];
+  F.typen = [...STANDARDTYPEN];
   F.log = 'alle';
   document.getElementById('f-text').value = '';
   schliesseVorschlag();
@@ -2598,7 +2604,7 @@ function filterKurz(){
   const teile = [];
   if (F.dirs.length) teile.push(dirSort(F.dirs).join('/'));
   if (F.log !== 'alle') teile.push(F.log === 'ohne' ? 'neu' : 'geflogen');
-  const rest = F.min !== '' || F.max !== '' || F.typen.length < ALLETYPEN.length;
+  const rest = F.min !== '' || F.max !== '' || artenGeaendert();
   if (rest) teile.push('+');
   return teile.join(' · ');
 }
@@ -2907,6 +2913,12 @@ function endEditPlace(){
 
 /* Lehnt die Datenbank die Art ab (23514), kennt sie sie noch nicht — etwa
    „Family Spot“, solange die Liste der erlaubten Arten in Supabase nicht ergänzt ist. */
+/* Ein gerade gespeicherter Ort soll nicht unsichtbar sein, nur weil seine Art im
+   Filter aus ist (etwa ein neuer Family Spot) — die Art wird dann eingeschaltet. */
+function zeigeArt(type){
+  if (ALLETYPEN.includes(type) && !F.typen.includes(type)){ F.typen.push(type); applyFilter(); }
+}
+
 function ortFehler(e, type){
   if (e && e.code === '23514') return toast('Die Datenbank kennt die Art „' + (TYPEN[type] || type)
     + '“ noch nicht. Wie du sie freischaltest, steht in der README unter „Später dazugekommene Felder“.', true);
@@ -2943,7 +2955,7 @@ window.savePlace = async () => {
       if (error) return ortFehler(error, type);
       formStand = null;
       endEditPlace();
-      await loadAll(); toast(name + ' geändert.');
+      zeigeArt(type); await loadAll(); toast(name + ' geändert.');
     };
     /* Warnen, wenn die neue Art nicht mehr zu den Flügen passt, die den Ort benutzen. */
     const alsStart = S.flights.filter(f=>f.start===editId && !isGH(f)).length;
@@ -2969,7 +2981,7 @@ window.savePlace = async () => {
   if (error) return ortFehler(error, type);
   formStand = null;
   cancelPlace(); if (armed) armUm();
-  await loadAll(); toast(name + ' gespeichert.');
+  zeigeArt(type); await loadAll(); toast(name + ' gespeichert.');
 };
 
 window.cancelPlaceAsk = () => mitRueckfrage(() => { if (armed) armUm(); else cancelPlace(); });
