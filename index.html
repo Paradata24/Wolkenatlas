@@ -24,7 +24,7 @@
   :root{
     --paper:#F6F8FA; --panel:#FFFFFF; --ink:#15202B; --muted:#55667A; --line:#DCE3EA;
     --chart:#2E5A88; --start:#C0326B; --contour:#A8813F; --ground:#3F7D62;
-    --noflight:#E07A1F; --landneu:#8BC34A; --alpin:#0096FF; --family:#8E44D8; --r:3px;
+    --alpin:#0096FF; --family:#8E44D8; --r:3px;
     --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
     --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   }
@@ -118,7 +118,16 @@
   /* Ein Klick auf einen Ortspunkt öffnet sein Infofeld — darum die Zeigehand.
      Beim Anlegen und Verschieben bleibt das Fadenkreuz der Karte sichtbar. */
   #map path.leaflet-interactive{cursor:pointer}
-  #mapwrap.setzen #map path.leaflet-interactive{cursor:crosshair}
+  #mapwrap.setzen #map path.leaflet-interactive,#mapwrap.setzen .ortsym{cursor:crosshair}
+  /* Ortszeichen: mittig in einem unsichtbaren, größeren Kasten (Tippfläche). */
+  .ortsym{display:flex;align-items:center;justify-content:center}
+  .ortsym svg{display:block;flex:none}
+  @media(max-width:640px){.ortsym svg{transform:scale(1.22)}}
+  /* Mehrere nahe Orte, weit herausgezoomt: dunkler Kreis mit der Anzahl. */
+  .ortgruppe{display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .ortgruppe span{min-width:28px;height:28px;padding:0 6px;border-radius:99px;background:var(--ink);
+    color:#fff;font-family:var(--mono);font-size:13px;font-weight:700;display:flex;align-items:center;
+    justify-content:center;border:2px solid #fff;box-shadow:0 1px 6px rgba(21,32,43,.35)}
 
   label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.11em;
     text-transform:uppercase;color:var(--muted);margin:0 0 4px}
@@ -431,11 +440,27 @@
   .kopierbtn.fertig .ok{display:block}
   .placepanel .rosezeile{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;
     text-transform:uppercase;color:var(--start);margin:7px 0 0}
-  /* Auf dem Handy sitzt das Infofeld unten und lässt die obere Kartenhälfte frei —
-     dort schließt ein Klick in die Karte es wieder. */
-  @media(max-width:560px){
-    .profile .zahl{font-size:8.5px;letter-spacing:-.03em}
-    .placepanel{left:8px;right:8px;bottom:22px;width:auto;max-height:52%}
+  .pplinks{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+  .pplinks .btn{display:inline-flex;align-items:center;gap:5px;text-decoration:none;padding:5px 10px}
+  .pplinks svg{width:15px;height:15px;display:block}
+  .pphandle,.ppmehrknopf{display:none}
+  @media(max-width:560px){.profile .zahl{font-size:8.5px;letter-spacing:-.03em}}
+  /* Am Handy: das Infofeld als Blatt am unteren Kartenrand, über die ganze Breite.
+     Zuerst klein (Name, Art, Knöpfe); „Infos und Koordinaten“ oder ein Wisch nach
+     oben zeigt alles. Die obere Kartenhälfte bleibt frei — ein Tipp dort schließt es. */
+  @media(max-width:640px){
+    .placepanel{left:0;right:0;bottom:0;width:auto;max-height:48%;border-radius:16px 16px 0 0;
+      border-bottom:none;padding:24px 16px 14px;box-shadow:0 -4px 22px rgba(21,32,43,.22)}
+    .placepanel.ganz{max-height:calc(100% - 16px)}
+    .pphandle{display:flex;justify-content:center;align-items:center;position:absolute;
+      left:0;right:0;top:0;height:24px;cursor:grab;touch-action:none}
+    .pphandle i{width:40px;height:5px;border-radius:3px;background:#C9D2DB}
+    .placepanel .x{top:8px}
+    .placepanel:not(.ganz) .ppmehr{display:none}
+    .placepanel:not(.ganz) .ppmehrknopf{display:inline-block;background:none;border:none;
+      font:inherit;font-size:13.5px;color:var(--chart);padding:10px 0 0;cursor:pointer}
+    .pplinks .btn{flex:1 1 0;justify-content:center;padding:8px 6px}
+    .placepanel .ppact .btn{padding:8px 13px}
   }
 
   /* Die Legende unter der Karte erklärt nur die Farben. */
@@ -453,6 +478,23 @@
   .legitem .kara svg{display:block}
   /* Trennt in der Legende die Art des Orts von den beiden Flugbuch-Knöpfen. */
   .legsep{width:1px;height:17px;background:var(--line);margin:0 3px;flex:none}
+  /* Die Legende als „?“ in der Karte — nur am Handy, dort fehlt sie unter der Karte. */
+  .legknopf{display:none}
+  .legauf{width:34px;height:34px;border-radius:50%;border:1px solid rgba(0,0,0,.2);
+    background:var(--panel);font:inherit;font-size:17px;font-weight:700;color:var(--ink);
+    cursor:pointer;box-shadow:0 1px 5px rgba(21,32,43,.2)}
+  .legbox{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    box-shadow:0 6px 20px rgba(21,32,43,.2);padding:8px 30px 8px 4px;display:flex;
+    flex-direction:column;align-items:flex-start}
+  .legbox[hidden]{display:none}
+  .legbox .legsep{display:none}
+  .legbox .legitem{color:var(--ink);padding:3px 8px}
+  .legzu{position:absolute;top:4px;right:4px;background:none;border:none;font-size:18px;
+    color:var(--muted);cursor:pointer;padding:2px 7px;line-height:1}
+  @media(max-width:640px){
+    .legknopf{display:block}
+    #legend{display:none}
+  }
 
   .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   /* ---------- Filterleiste über der Karte ----------
@@ -557,7 +599,20 @@
     .fsuche input{width:100%}
     .fende{margin-left:0;align-items:stretch}
     .fknoepfe{justify-content:flex-start}
+    /* Aufgeklappt liegt der Filter als Feld ÜBER der Karte, statt sie nach unten
+       aus dem Bild zu schieben. Unten bleibt „12 Orte zeigen“ stehen, das ihn
+       wieder schließt. (Im Vollbild gilt die schwebende Variante weiter oben.) */
+    #mapwrap:not(.fsfake):not(:fullscreen) .fbar{position:relative}
+    #mapwrap:not(.fsfake):not(:fullscreen) .fbar.auf .fgruppen{position:absolute;left:0;right:0;
+      top:100%;z-index:1100;background:var(--panel);overflow:auto;padding-top:12px;padding-bottom:0;
+      max-height:calc(var(--kh, 60vh) - 8px);border-bottom:1px solid var(--line);
+      box-shadow:0 10px 24px rgba(21,32,43,.18)}
+    #mapwrap:not(.fsfake):not(:fullscreen) .fende{position:sticky;bottom:0;background:var(--panel);
+      padding:10px 0 12px;margin-top:4px;border-top:1px solid var(--line)}
+    #mapwrap:not(.fsfake):not(:fullscreen) .fknoepfe{justify-content:space-between}
+    #mapwrap:not(.fsfake):not(:fullscreen) #f-zeigen{display:inline-flex;flex:1 1 auto;justify-content:center}
   }
+  #f-zeigen{display:none}
   /* Im Reiter „Orte“ steht die Karte allein über die ganze Breite. Nur solange ein
      Ort angelegt oder bearbeitet wird, rückt das Formular rechts daneben. */
   #v-orte .cols{grid-template-columns:1fr}
@@ -688,6 +743,57 @@
     #map .leaflet-control-attribution{font-size:9px;line-height:1.3;max-width:70%}
   }
 
+  /* ---------- Orte: Karte oder Liste ---------- */
+  .ortekopf{display:flex;align-items:center;gap:12px;padding:9px 12px;border-bottom:1px solid var(--line)}
+  .ortekopf .fsegs button{padding:6px 16px}
+  .ortezahl{margin-left:auto;font-size:13px;color:var(--muted)}
+  #mapwrap.alsliste #map,#mapwrap.alsliste .placepanel,#mapwrap.alsliste .fadenkreuz,
+  #mapwrap.alsliste .setzbar{display:none}
+  .ortliste{height:var(--kh, 60vh);overflow:auto;background:var(--panel)}
+  .ortliste[hidden]{display:none}
+  .olsort{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);
+    position:sticky;top:0;background:var(--panel);z-index:2;flex-wrap:wrap}
+  .olsort > span{font-family:var(--mono);font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+  .oleintraege{list-style:none;margin:0;padding:0}
+  .oleintraege li{border-bottom:1px solid var(--line)}
+  .oleintraege button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;
+    background:none;border:none;cursor:pointer;padding:9px 14px;color:var(--ink)}
+  .oleintraege button:hover{background:#F2F5F8}
+  .olzeichen{width:34px;height:34px;display:flex;align-items:center;justify-content:center;flex:none}
+  .oltext{min-width:0;flex:1 1 auto}
+  .oltext b{display:block;font-weight:600;font-size:15px}
+  .oltext small{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
+  .olrechts{font-family:var(--mono);font-size:13px;font-weight:600;flex:none}
+  .olleer{padding:22px 15px;color:var(--muted);text-align:center;border:none!important}
+
+  /* ---------- Orte am Handy: Fadenkreuz und Formular als Blatt ---------- */
+  .fadenkreuz{position:absolute;left:50%;z-index:1050;width:0;height:0;pointer-events:none}
+  .fadenkreuz[hidden],.setzbar[hidden]{display:none}
+  .fadenkreuz i{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;
+    border:2.5px solid var(--start);box-shadow:0 0 0 2px #fff,inset 0 0 0 2px #fff}
+  .fadenkreuz::before,.fadenkreuz::after{content:"";position:absolute;background:var(--start);
+    box-shadow:0 0 0 1.5px #fff}
+  .fadenkreuz::before{left:-1.5px;top:-34px;width:3px;height:68px}
+  .fadenkreuz::after{top:-1.5px;left:-34px;height:3px;width:68px}
+  .setzbar{position:absolute;left:10px;right:10px;bottom:12px;z-index:1050;display:flex;
+    align-items:center;gap:10px;background:var(--panel);border-radius:12px;padding:10px 10px 10px 14px;
+    box-shadow:0 4px 18px rgba(21,32,43,.25);font-size:13.5px;line-height:1.35}
+  .setzbar .btn{flex:none;background:var(--start);border-color:var(--start)}
+  @media(max-width:640px){
+    /* Das Formular „Ort“ kommt von unten herein und deckt die Karte nur halb ab. */
+    #v-orte .cols.mitform #placecard{position:fixed;left:0;right:0;bottom:0;z-index:460;
+      max-height:62vh;overflow:auto;border-radius:16px 16px 0 0;border:none;
+      box-shadow:0 -6px 26px rgba(21,32,43,.25);padding-bottom:env(safe-area-inset-bottom)}
+    #placecard h2{position:sticky;top:0;background:var(--panel);z-index:2;justify-content:center}
+    #placecard h2::before{content:"";position:absolute;top:6px;left:50%;margin-left:-20px;
+      width:40px;height:5px;border-radius:3px;background:#C9D2DB}
+    #placecard .rowend{position:sticky;bottom:0;background:var(--panel);padding:10px 0 4px;
+      margin-top:6px;border-top:1px solid var(--line)}
+    /* Die rosa Hinweiszeile unter der Karte braucht es am Handy nicht —
+       Fadenkreuz-Leiste und Formular sagen selbst, was zu tun ist. */
+    #v-orte .maphint{display:none!important}
+  }
+
   @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -782,6 +888,14 @@
   <section class="view" id="v-orte">
     <div class="cols">
       <div class="card">
+        <!-- Karte oder Liste. Der Filter darunter gilt für beides. -->
+        <div class="ortekopf">
+          <div class="fsegs ansicht" id="o-ansicht" role="group" aria-label="Ansicht">
+            <button type="button" data-ansicht="karte" aria-pressed="true">Karte</button>
+            <button type="button" data-ansicht="liste" aria-pressed="false">Liste</button>
+          </div>
+          <span class="ortezahl" id="o-zahl"></span>
+        </div>
         <div id="mapwrap">
           <!-- Die Filterleiste steht oben über der Karte. Sie liegt mit im Vollbild-Bereich,
                damit sie auch dort zu bedienen ist. -->
@@ -837,14 +951,35 @@
               <div class="fgr fende">
                 <div class="fknoepfe">
                   <button class="btn small ghost" onclick="resetFilter()">Zurücksetzen</button>
+                  <!-- Nur in der zugeklappten Leiste (Handy): schließt den Filter und zeigt die Treffer. -->
+                  <button class="btn small" id="f-zeigen" onclick="toggleFilter(false)">Orte zeigen</button>
                 </div>
               </div>
             </div>
             <p class="fnote" id="f-ohnehoehe" style="display:none"></p>
           </div>
           <div id="map"></div>
+          <!-- Nur am Handy beim Anlegen: ein Fadenkreuz in der Kartenmitte und unten
+               der Knopf „Hier setzen“. Man schiebt die Karte statt zu zielen. -->
+          <!-- Die Liste steht an der Stelle der Karte, gleich hoch. -->
+          <div class="ortliste" id="ortliste" hidden>
+            <div class="olsort"><span>Sortieren</span>
+              <div class="fsegs" id="ol-sort" role="group" aria-label="Sortieren nach">
+                <button type="button" data-sort="name" aria-pressed="true">Name</button>
+                <button type="button" data-sort="fluege" aria-pressed="false">Flüge</button>
+                <button type="button" data-sort="hoehe" aria-pressed="false">Höhe</button>
+                <button type="button" data-sort="weg" aria-pressed="false">Entfernung</button>
+              </div></div>
+            <ul class="oleintraege" id="ol-eintraege"></ul>
+          </div>
+          <div class="fadenkreuz" id="fadenkreuz" hidden aria-hidden="true"><i></i></div>
+          <div class="setzbar" id="setzbar" hidden>
+            <span>Karte schieben, bis das Kreuz auf dem Platz sitzt.</span>
+            <button class="btn" onclick="hierSetzen()">Hier setzen</button>
+          </div>
           <!-- Das Infofeld liegt in der Karte drin, damit es auch im Vollbild aufgeht. -->
           <div class="placepanel" id="placepanel" hidden>
+            <div class="pphandle" aria-hidden="true"><i></i></div>
             <button class="x" title="Schließen" aria-label="Infofeld schließen" onclick="closePlaceInfo()">×</button>
             <div id="pp-body"></div>
             <div class="ppact">
@@ -855,16 +990,9 @@
           </div>
         </div>
         <!-- Nur zur Erklärung der Farben. Gefiltert wird in der Leiste über der Karte. -->
-        <div class="legend" id="legend">
-          <span class="legitem"><i class="dot" style="color:var(--start)"></i> Startplatz</span>
-          <span class="legitem"><i class="dot" style="color:var(--chart)"></i> Landeplatz</span>
-          <span class="legitem"><i class="dot" style="color:var(--ground)"></i> Groundhandling</span>
-          <span class="legitem"><span class="kara" id="leg-alpin"></span> Alpin</span>
-          <span class="legitem"><span class="kara" id="leg-family"></span> Family Spot</span>
-          <span class="legsep" aria-hidden="true"></span>
-          <span class="legitem"><i class="dot offen" style="color:var(--noflight)"></i> noch kein Flug</span>
-          <span class="legitem"><i class="dot" style="color:var(--landneu)"></i> Landeplatz, noch kein Flug</span>
-        </div>
+        <!-- Die Legende baut das Skript (legendeHTML). Am Handy steht sie stattdessen
+             als kleiner „?“-Knopf unten links in der Karte. -->
+        <div class="legend" id="legend"></div>
 
         <!-- Steht nur da, solange ein Ort gesetzt oder verschoben wird — sonst leer und weg. -->
         <div class="maphint" id="hint" style="display:none"></div>
@@ -1157,12 +1285,6 @@ const ARTLBL = {start:'Startplatz', land:'Landeplatz', ground:'Groundhandling', 
 const alpin  = p => p.type === 'alpin';
 const family = p => p.type === 'family';
 const ohneFlug = p => alpin(p) || family(p);
-/* Orange heißt: an diesem Ort steht noch kein Flug im Flugbuch. Sobald einer
-   eingetragen ist, bekommt der Punkt die Farbe seiner Art — Startplätze rot. */
-const KEINFLUG = '#E07A1F';
-/* Ausnahme: Ein Landeplatz ohne Flug ist hellgrün und durchgezogen gezeichnet —
-   also wie ein geflogener Landeplatz, nur in einer anderen Farbe. */
-const LANDNEU = '#8BC34A';
 /* Wie viele Flüge an einem Ort hängen. Gezählt wird einmal für alle Orte und erst
    wieder, wenn die Flüge neu geladen wurden — die Zahl wird beim Zeichnen von
    Karte und Liste sehr oft gebraucht. */
@@ -1175,11 +1297,13 @@ const fluegeAn = id => {
   }
   return flugZahl.get(id) || 0;
 };
-const farbeVon = p => (fluegeAn(p.id) || ohneFlug(p)) ? (COLOR[p.type] || '#15202B')
-                   : p.type === 'land' ? LANDNEU : KEINFLUG;
-/* Gestrichelt heißt „noch kein Flug“ — außer beim Landeplatz, der dafür hellgrün ist,
-   und bei Alpin-Orten, an denen ohnehin nicht geflogen wird. */
-const gestrichelt = p => !fluegeAn(p.id) && p.type !== 'land' && !ohneFlug(p);
+/* Eine Regel für alle Orte (seit Dezember 2026): Die Farbe sagt nur die Art.
+   Gestrichelt heißt „noch kein Flug“ — bei Start-, Lande- und Groundhandling-
+   Plätzen gleichermaßen. Alpin-Orte und Family Spots sind nie gestrichelt, dort
+   wird ohnehin nicht geflogen. (Früher war ein Ort ohne Flug orange, ein
+   Landeplatz ohne Flug hellgrün.) */
+const farbeVon = p => COLOR[p.type] || '#15202B';
+const gestrichelt = p => !fluegeAn(p.id) && !ohneFlug(p);
 /* Ein Link darf auch ohne „https://“ eingetippt werden. */
 const linkNorm = v => {
   const t = String(v ?? '').trim();
@@ -1603,6 +1727,7 @@ window.show = v => {
   if (v==='sos') sosRender();
   if (v==='orte' && map) setTimeout(() => {
     kartenHoehe();
+    fadenkreuz();
     map.invalidateSize();
     /* Beim ersten Öffnen alle Orte ins Bild holen — jetzt kennt die Karte ihre Größe. */
     if (!kartePasst) ersteAnsicht();
@@ -1808,6 +1933,8 @@ function initMap(){
   }).addTo(map);
   layer = L.layerGroup().addTo(map);
   map.on('moveend', merkeAnsicht);
+  /* Beim Zoomen neu zusammenfassen (siehe drawPlaces). */
+  map.on('zoomend', drawPlaces);
   /* Alle Kartenknöpfe sitzen unten rechts, damit die Karte auf dem Handy mit dem
      Daumen bedienbar ist. Unten stapelt Leaflet jeden neuen Knopf über den
      vorigen — deshalb von unten nach oben: Gelände, Kartennadel, Vollbild, Zoom. */
@@ -1816,11 +1943,14 @@ function initMap(){
   addVollbildKnopf();
   L.control.zoom({position:'bottomright', zoomInTitle:'Näher heranzoomen', zoomOutTitle:'Weiter wegzoomen'}).addTo(map);
   addOrtKnopf();
+  addLegendeKnopf();
   /* Art umgestellt: der Punkt auf der Karte bekommt sofort die passende Farbe,
      und die Windrose erscheint nur bei Orten, an denen gestartet wird. */
   document.getElementById('p-type').addEventListener('change', () => { drawPlaces(); syncForm(); });
   buildRose('p-rose', toggleDir);
   initFilter();
+  initInfoWisch();
+  initListe();
   map.on('click', e => {
     /* Ein Klick irgendwo in die Karte schließt ein offenes Infofeld — auch im Vollbild. */
     if (infoId) closePlaceInfo();
@@ -1839,12 +1969,15 @@ function initMap(){
 
 /* Die Stelle des Orts, der gerade angelegt oder bearbeitet wird. */
 function setzePending(lat, lng){
+  const neuGesetzt = !pending;
   pending = {lat, lng};
   document.getElementById('p-coord').value = lat.toFixed(5) + ', ' + lng.toFixed(5);
   zeigeHoehe(lat, lng);
   zeigeForm(true);
   syncForm();
   drawPlaces();
+  fadenkreuz();
+  if (neuGesetzt) setTimeout(punktUeberBlatt, 120);
 }
 
 /* „46.50000, 11.35000“, „46,5 11,3“ oder aus einer Karten-App kopiert. */
@@ -1941,13 +2074,15 @@ function kartenHoehe(){
   const m = document.getElementById('map');
   if (!m || !document.getElementById('v-orte').classList.contains('on') || imVollbild()) return;
   const handy = window.matchMedia('(max-width:640px)').matches;
-  const oben = m.getBoundingClientRect().top + window.scrollY;
+  /* In der Listenansicht ist die Karte versteckt — dann misst die Liste. */
+  const bezug = ansicht === 'liste' ? document.getElementById('ortliste') : m;
+  const oben = bezug.getBoundingClientRect().top + window.scrollY;
   const hint = document.getElementById('hint');
   const hinweis = hint.style.display === 'none' ? 0 : hint.offsetHeight;
   const unten = handy ? document.getElementById('nav').offsetHeight + hinweis + 6
                       : document.getElementById('legend').offsetHeight + hinweis + 22;
   const h = Math.max(handy ? 360 : 460, Math.round(window.innerHeight - oben - unten));
-  m.style.setProperty('--kh', h + 'px');
+  document.getElementById('mapwrap').style.setProperty('--kh', h + 'px');
   if (map) map.invalidateSize();
 }
 window.addEventListener('resize', kartenHoehe);
@@ -1978,8 +2113,13 @@ function addAlleZeigenKnopf(){
 /* Der Knopf „Ort hinzufügen“: am PC mit Text, am Handy ein runder Knopf mit +
    (beim Setzen ein ×), damit er weniger von der Karte verdeckt. */
 function armBeschriftung(b, an){
-  b.innerHTML = `<span class="armzeichen" aria-hidden="true">${an ? '×' : '+'}</span>`
-    + `<span class="armtext">${an ? 'Abbrechen' : 'Ort hinzufügen'}</span>`;
+  /* Nur die Texte tauschen, nicht den Inhalt neu bauen: sonst hinge das angeklickte
+     Stück mitten im Klick nicht mehr am Knopf, und die Karte hielte den Klick für
+     ihren eigenen — der Ort würde gleich dort gesetzt. */
+  if (!b.querySelector('.armtext')) b.innerHTML =
+    '<span class="armzeichen" aria-hidden="true"></span><span class="armtext"></span>';
+  b.querySelector('.armzeichen').textContent = an ? '×' : '+';
+  b.querySelector('.armtext').textContent = an ? 'Abbrechen' : 'Ort hinzufügen';
   b.title = an ? 'Abbrechen' : 'Ort hinzufügen';
   b.setAttribute('aria-label', b.title);
 }
@@ -2421,9 +2561,116 @@ function passtFilter(p){
 
 const sichtbareOrte = () => S.places.filter(passtFilter);
 
+/* ══════════ ORTE ALS LISTE ══════════
+   Neben der Karte gibt es die Liste: dieselben Orte (der Filter gilt auch hier),
+   sortierbar nach Name, Anzahl Flüge, Höhe oder Entfernung zu dir. Ein Tipp auf
+   einen Ort springt zur Karte und öffnet sein Infofeld. Den Standort fragt der
+   Browser erst, wenn „Entfernung“ gewählt wird — und nur dann. */
+let ansicht = 'karte', olSort = 'name', meinOrt = null;
+
+window.setAnsicht = a => {
+  if (a === ansicht) return;
+  if (a === 'liste' && (armed || editId)){
+    toast('Erst den Ort fertig anlegen oder abbrechen.'); return; }
+  ansicht = a;
+  if (a === 'liste') closePlaceInfo();
+  document.querySelectorAll('#o-ansicht button').forEach(b =>
+    b.setAttribute('aria-pressed', b.dataset.ansicht === a ? 'true' : 'false'));
+  document.getElementById('mapwrap').classList.toggle('alsliste', a === 'liste');
+  document.getElementById('ortliste').hidden = a !== 'liste';
+  if (a === 'liste') zeichneListe();
+  else setTimeout(() => { kartenHoehe(); if (map) map.invalidateSize(); fadenkreuz(); }, 30);
+};
+
+function zeichneListe(){
+  const liste = sichtbareOrte();
+  const h = p => { const m = hoeheOrt(p); return Number.isFinite(m) ? m : -1; };
+  const weg = p => meinOrt ? kmZwischen(meinOrt, p) : 0;
+  const sortiert = [...liste].sort(
+      olSort === 'fluege' ? (a, b) => fluegeAn(b.id) - fluegeAn(a.id) || a.name.localeCompare(b.name, 'de')
+    : olSort === 'hoehe'  ? (a, b) => h(b) - h(a)
+    : olSort === 'weg' && meinOrt ? (a, b) => weg(a) - weg(b)
+    : (a, b) => a.name.localeCompare(b.name, 'de'));
+  document.querySelectorAll('#ol-sort button').forEach(b =>
+    b.setAttribute('aria-pressed', b.dataset.sort === olSort ? 'true' : 'false'));
+  const zeichen = p => family(p) ? herzSVG(farbeVon(p), {h:22})
+    : alpin(p) ? karabinerSVG(farbeVon(p), {h:24}) : ortSVG(p);
+  document.getElementById('ol-eintraege').innerHTML = sortiert.length ? sortiert.map(p => {
+    const n = fluegeAn(p.id);
+    const meta = [TYPEN[p.type], hoeheTxtOrt(p),
+      n ? (n === 1 ? '1 Flug' : n + ' Flüge') : ohneFlug(p) ? '' : 'noch kein Flug',
+      dirTxt(p.dirs) ? 'Start bei ' + dirTxt(p.dirs) : ''].filter(Boolean).join(' · ');
+    const rechts = meinOrt && olSort === 'weg' ? Math.round(weg(p)).toLocaleString('de-DE') + ' km'
+      : olSort === 'fluege' ? String(n) : '';
+    return `<li><button type="button" onclick="ortAusListe('${p.id}')">
+      <span class="olzeichen">${zeichen(p)}</span>
+      <span class="oltext"><b>${esc(p.name)}</b><small>${esc(meta)}</small></span>
+      ${rechts ? `<span class="olrechts">${rechts}</span>` : ''}</button></li>`;
+  }).join('') : '<li class="olleer">Kein Ort passt zum Filter.</li>';
+}
+
+function initListe(){
+  document.getElementById('o-ansicht').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (b) setAnsicht(b.dataset.ansicht);
+  });
+  document.getElementById('ol-sort').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.sort !== 'weg'){ olSort = b.dataset.sort; return zeichneListe(); }
+    if (!navigator.geolocation){ toast('Dieser Browser kann den Standort nicht bestimmen.', true); return; }
+    b.textContent = 'Standort …';
+    navigator.geolocation.getCurrentPosition(pos => {
+      meinOrt = {lat: pos.coords.latitude, lng: pos.coords.longitude};
+      b.textContent = 'Entfernung'; olSort = 'weg'; zeichneListe();
+    }, () => {
+      b.textContent = 'Entfernung';
+      toast('Standort nicht verfügbar — bitte im Browser erlauben.', true);
+    }, {enableHighAccuracy:false, timeout:10000, maximumAge:300000});
+  });
+}
+
+window.ortAusListe = id => {
+  setAnsicht('karte');
+  setTimeout(() => zeigeOrt(id), 60);
+};
+
+/* Die Legende: Farbe = Art, gestrichelt = noch kein Flug. Dieselben Einträge
+   stehen am PC unter der Karte und am Handy im „?“-Feld in der Karte. */
+function legendeHTML(){
+  const punkt = (f, offen) => `<i class="dot${offen ? ' offen' : ''}" style="color:${f}"></i>`;
+  return `<span class="legitem">${punkt(COLOR.start)} Startplatz</span>`
+    + `<span class="legitem">${punkt(COLOR.land)} Landeplatz</span>`
+    + `<span class="legitem">${punkt(COLOR.ground)} Groundhandling</span>`
+    + `<span class="legitem"><span class="kara">${karabinerSVG(COLOR.alpin, {h:15, rand:false})}</span> Alpin</span>`
+    + `<span class="legitem"><span class="kara">${herzSVG(COLOR.family, {h:15, rand:false})}</span> Family Spot</span>`
+    + '<span class="legsep" aria-hidden="true"></span>'
+    + `<span class="legitem">${punkt('#55667A', true)} gestrichelt = noch kein Flug</span>`;
+}
+
+/* Am Handy: die Legende als kleiner „?“-Knopf unten links in der Karte.
+   Ein Tipp klappt sie auf, ein zweiter (oder das ×) wieder zu. */
+function addLegendeKnopf(){
+  const Knopf = L.Control.extend({
+    options: {position:'bottomleft'},
+    onAdd(){
+      const box = L.DomUtil.create('div', 'legknopf');
+      box.innerHTML = '<button type="button" class="legauf" aria-expanded="false" '
+        + 'aria-label="Legende zeigen" title="Legende">?</button>'
+        + '<div class="legbox" hidden><button type="button" class="legzu" aria-label="Legende schließen">×</button>'
+        + legendeHTML() + '</div>';
+      L.DomEvent.disableClickPropagation(box);
+      L.DomEvent.disableScrollPropagation(box);
+      const auf = box.querySelector('.legauf'), feld = box.querySelector('.legbox');
+      const schalte = an => { feld.hidden = !an; auf.hidden = an; auf.setAttribute('aria-expanded', an); };
+      auf.addEventListener('click', () => schalte(true));
+      box.querySelector('.legzu').addEventListener('click', () => schalte(false));
+      return box;
+    }
+  });
+  map.addControl(new Knopf());
+}
+
 function initFilter(){
-  document.getElementById('leg-alpin').innerHTML = karabinerSVG(COLOR.alpin, {h:15, rand:false});
-  document.getElementById('leg-family').innerHTML = herzSVG(COLOR.family, {h:15, rand:false});
+  document.getElementById('legend').innerHTML = legendeHTML();
   /* Alle / Neue / Schon geflogen — genau einer ist gewählt. */
   document.getElementById('f-log').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -2612,6 +2859,9 @@ function filterKurz(){
 /* Kopf und Knöpfe des Filters auf den aktuellen Stand bringen. */
 function setFilterState(){
   document.getElementById('f-kurz').textContent = filterAn() ? filterKurz() : '';
+  const n = sichtbareOrte().length;
+  document.getElementById('f-zeigen').textContent =
+    n === 0 ? 'Kein Ort passt' : n === 1 ? '1 Ort zeigen' : n + ' Orte zeigen';
   document.querySelectorAll('#f-wind button').forEach(b =>
     b.setAttribute('aria-pressed', F.dirs.includes(b.dataset.dir) ? 'true' : 'false'));
   document.querySelectorAll('#f-log button').forEach(b =>
@@ -2641,20 +2891,56 @@ function armUm(){
   setzeHint(armed ? 'Klick jetzt in die Karte auf den Start- oder Landeplatz — '
                   + 'oder trag rechts die Koordinaten ein.' : '');
   if (!armed) cancelPlace();
-  else {
-    /* Gleich das Formular zeigen: so lassen sich Koordinaten auch einfügen,
+  else if (handy()){
+    /* Am Handy: erst das Fadenkreuz — das Formular kommt, sobald die Stelle steht. */
+    syncForm(); placeFormLabels(); formMerken();
+  } else {
+    /* Am PC gleich das Formular zeigen: so lassen sich Koordinaten auch einfügen,
        ohne vorher in die Karte zu klicken. */
     zeigeForm(true);
     syncForm(); placeFormLabels(); formMerken();
     nameFokus();
   }
   cursorStil();
+  fadenkreuz();
+}
+
+/* Fadenkreuz und „Hier setzen“ — nur am Handy, solange ein neuer Ort noch keine
+   Stelle hat. Das Kreuz steht genau in der Mitte der Karte. */
+function fadenkreuz(){
+  const an = handy() && armed && !pending && document.getElementById('v-orte').classList.contains('on');
+  const k = document.getElementById('fadenkreuz'), bar = document.getElementById('setzbar');
+  k.hidden = !an; bar.hidden = !an;
+  if (an){
+    const m = document.getElementById('map');
+    k.style.top = (m.offsetTop + m.offsetHeight / 2) + 'px';
+  }
+}
+window.addEventListener('resize', () => { if (map) fadenkreuz(); });
+window.hierSetzen = () => {
+  const c = map.getCenter();
+  setzePending(c.lat, c.lng);
+};
+
+/* Am Handy deckt das Formular als Blatt die untere Bildschirmhälfte ab. Damit der
+   Punkt nicht darunter verschwindet, rückt die Karte ihn in die Mitte des Teils,
+   der oben noch frei ist. */
+function punktUeberBlatt(){
+  if (!handy() || !pending || !map) return;
+  const blatt = document.getElementById('placecard').getBoundingClientRect();
+  const karte = document.getElementById('map').getBoundingClientRect();
+  if (!blatt.height || blatt.top >= karte.bottom) return;
+  const ziel = (Math.max(karte.top, 0) + blatt.top) / 2;
+  const jetzt = map.latLngToContainerPoint([pending.lat, pending.lng]).y + karte.top;
+  map.panBy([0, jetzt - ziel]);
 }
 
 /* Auf dem Handy stehen Karte und Formular untereinander. Dort springt der
    Blick nicht ins Formular, sonst rutscht die Karte aus dem Bild — und genau
    die braucht man als Nächstes, um den Punkt zu setzen oder zu ziehen. */
 const schmal = () => window.matchMedia('(max-width:820px)').matches;
+/* Handy-Breite: hier gelten Fadenkreuz, Blätter von unten und große Tippflächen. */
+const handy = () => window.matchMedia('(max-width:640px)').matches;
 const nameFokus = () => { if (!schmal()) document.getElementById('p-name').focus(); };
 
 /* Die Zeile unter der Karte. Sie erscheint nur, solange etwas zu tun ist —
@@ -2724,7 +3010,7 @@ const ortSVG = p => symbolSVG(startet(p.type) ? dirsIn(p.dirs) : [], farbeVon(p)
 /* Alpin-Orte bekommen einen HMS-Karabiner: birnenförmig, oben breit, unten schmal,
    rechts der Schnapper mit der Schraubhülse. Ein weißer Rand drumherum hält ihn
    auf jedem Kartenbild lesbar. `voll` füllt ihn leicht, solange sein Infofeld offen ist. */
-const KARAW = 20, KARAH = 26;
+const KARAH = 26;
 function karabinerSVG(farbe, opt = {}){
   const h = opt.h || KARAH, w = h * 24 / 32;
   const buegel = 'M19.8 6.2C18.4 3.2 15.6 1.8 12 1.8C6.6 1.8 2.6 4.6 3.1 9.6L4.9 22.4'
@@ -2758,38 +3044,62 @@ function herzSVG(farbe, opt = {}){
 function drawPlaces(){
   if (!layer) return;
   layer.clearLayers();
-  /* Ist ein Filter aktiv, stehen nur noch die passenden Orte in der Karte. */
-  sichtbareOrte().forEach(p => {
-    /* Der Ort, der gerade bearbeitet wird, steht unten als gestrichelter Punkt. */
-    if (editId === p.id && pending) return;
-    /* Ein Startplatz mit eingetragenen Richtungen bekommt das gezeichnete Symbol,
-       alle anderen Orte den schlichten Punkt. Ohne Eintrag im Flugbuch ist er
-       gestrichelt — der Unterschied hängt so nicht allein an der Farbe, die sich
-       von Rot nur wenig abhebt. */
-    const mitRichtung = startet(p.type) && dirsIn(p.dirs).length;
-    const punkt = (family(p)
-      ? L.marker([p.lat,p.lng], {keyboard:false, icon: L.divIcon({className:'',
-          iconSize:[HERZ,HERZ], iconAnchor:[HERZ/2,HERZ/2],
-          html: herzSVG(farbeVon(p), {voll: infoId === p.id})})})
-      : alpin(p)
-      ? L.marker([p.lat,p.lng], {keyboard:false, icon: L.divIcon({className:'',
-          iconSize:[KARAW,KARAH], iconAnchor:[KARAW/2,KARAH/2],
-          html: karabinerSVG(farbeVon(p), {voll: infoId === p.id})})})
-      : mitRichtung
-      ? L.marker([p.lat,p.lng], {keyboard:false, icon: L.divIcon({className:'',
-          iconSize:[SYMBOX,SYMBOX], iconAnchor:[SYMM,SYMM], html: ortSVG(p)})})
-      : L.circleMarker([p.lat,p.lng],
-      {radius:7, color:farbeVon(p), weight:2.5,
-       dashArray: gestrichelt(p) ? '4 3' : null,
-       fillColor: infoId === p.id ? farbeVon(p) : '#fff',
-       fillOpacity: infoId === p.id ? .35 : 1}))
+  /* Ist ein Filter aktiv, stehen nur noch die passenden Orte in der Karte.
+     Der Ort, der gerade bearbeitet wird, steht unten als gestrichelter Punkt. */
+  const orte = sichtbareOrte().filter(p => !(editId === p.id && pending));
+  /* Weit herausgezoomt rücken Orte zusammen und würden sich überdecken. Dann
+     werden nahe Orte zu einem dunklen Kreis mit ihrer Anzahl zusammengefasst;
+     ein Klick darauf zoomt hinein. Ab Zoomstufe 11 (ein Tal mit seinen Bergen
+     im Bild) steht jeder Ort für sich, damit Start und Landeplatz nicht
+     verschwinden. Der Ort mit offenem
+     Infofeld wird nie zusammengefasst. */
+  const gruppen = [];
+  const R = handy() ? 36 : 28;
+  orte.forEach(p => {
+    if (map.getZoom() >= 11 || p.id === infoId){ gruppen.push({ort:[p]}); return; }
+    const pt = map.latLngToLayerPoint([p.lat, p.lng]);
+    const g = gruppen.find(g => g.pt && g.pt.distanceTo(pt) < R);
+    if (g) g.ort.push(p); else gruppen.push({pt, ort:[p]});
+  });
+  /* Jedes Symbol sitzt mittig in einem unsichtbaren Kasten: am PC 34, am Handy
+     44 Bildpunkte groß. Der ganze Kasten nimmt den Klick an — auch wenn der
+     Finger den kleinen Kreis nicht genau trifft. Am Handy ist das Symbol selbst
+     zusätzlich etwas größer (siehe .ortsym). */
+  const T = handy() ? 44 : 34;
+  gruppen.forEach(g => {
+    if (g.ort.length > 1){
+      const n = g.ort.length;
+      const k = L.marker(L.latLngBounds(g.ort.map(p => [p.lat, p.lng])).getCenter(), {
+        keyboard:false, icon: L.divIcon({className:'ortgruppe', iconSize:[T,T], iconAnchor:[T/2,T/2],
+          html:`<span>${n}</span>`})})
+        .bindTooltip(g.ort.slice(0, 6).map(p => p.name).join(' · ') + (n > 6 ? ' …' : ''),
+          {direction:'top', offset:[0,-14]});
+      k.on('click', ev => {
+        L.DomEvent.stopPropagation(ev);
+        map.fitBounds(L.latLngBounds(g.ort.map(p => [p.lat, p.lng])), {padding:[60,60], maxZoom:15});
+      });
+      k.addTo(layer);
+      return;
+    }
+    const p = g.ort[0];
+    /* Ein Startplatz mit eingetragenen Richtungen bekommt den Fächer, Alpin-Orte
+       den Karabiner, Family Spots das Herz, alle anderen den schlichten Punkt.
+       Ohne Eintrag im Flugbuch ist das Zeichen gestrichelt. */
+    const voll = infoId === p.id;
+    const html = family(p) ? herzSVG(farbeVon(p), {voll})
+               : alpin(p)  ? karabinerSVG(farbeVon(p), {voll})
+               : ortSVG(p);
+    const punkt = L.marker([p.lat,p.lng], {keyboard:false,
+        /* Beim Anlegen und Verschieben soll der Klick bei der Karte ankommen. */
+        bubblingMouseEvents:true,
+        icon: L.divIcon({className:'ortsym', iconSize:[T,T], iconAnchor:[T/2,T/2], html})})
       /* Zeigen auf den Punkt blendet die kurze Infozeile ein,
          ein Klick öffnet das Infofeld mit allem, was zum Ort gespeichert ist. */
       .bindTooltip(p.name+' · '+TYPEN[p.type]
         + (hoeheTxtOrt(p) ? ' · '+hoeheTxtOrt(p) : '')
         + (dirTxt(p.dirs) ? ' · Start bei '+dirTxt(p.dirs) : '')
         + (fluegeAn(p.id) || ohneFlug(p) ? '' : ' · noch kein Flug'),
-        {direction:'top', offset: mitRichtung ? [0,-9] : ohneFlug(p) ? [0,-11] : [0,0]});
+        {direction:'top', offset:[0,-12]});
     punkt.on('click', ev => {
       /* Beim Anlegen und Verschieben gilt der Klick der Karte, nicht dem Punkt —
          so lässt sich ein Ort auch genau auf einen anderen schieben. */
@@ -2850,6 +3160,7 @@ function oeffneOrt(id){
   show('orte');
   formMerken();
   nameFokus();
+  setTimeout(punktUeberBlatt, 150);
 }
 
 /* ---------- Nicht gespeicherte Änderungen ----------
@@ -3000,6 +3311,7 @@ window.cancelPlace = () => {
   pendingDirs = [];
   syncForm();
   document.getElementById('p-dirfield').style.display = 'none';
+  fadenkreuz();
   placeFormLabels();
   cursorStil();
   drawPlaces();
@@ -3015,9 +3327,28 @@ function placeInfoHTML(p){
                 n ? (n === 1 ? '1 Flug' : n + ' Flüge') : ohneFlug(p) ? '' : 'noch kein Flug'].filter(Boolean);
   const dirs = dirTxt(p.dirs);
   const koord = p.lat.toFixed(5) + ', ' + p.lng.toFixed(5);
+  /* Drei Abkürzungen nach draußen bzw. ins Flugbuch. Die Links öffnen sich in
+     einem neuen Fenster (am Handy meist gleich in der passenden App). */
+  const ll = p.lat.toFixed(5) + ',' + p.lng.toFixed(5);
+  const IC = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" '
+    + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  const links = `<div class="pplinks">
+      <a class="btn small ghost" target="_blank" rel="noopener"
+        href="https://www.google.com/maps/dir/?api=1&destination=${ll}"
+        title="Route in Google Maps">${IC('<path d="M3 11.5 21 3l-8.5 18-2-7.5Z"></path>')}Hinfahren</a>
+      <a class="btn small ghost" target="_blank" rel="noopener"
+        href="https://www.windy.com/${p.lat.toFixed(3)}/${p.lng.toFixed(3)}?${p.lat.toFixed(3)},${p.lng.toFixed(3)},11"
+        title="Wind und Wetter bei Windy">${IC('<path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3M3 12h8"></path>')}Wetter</a>
+      ${ohneFlug(p) ? '' : `<button class="btn small ghost" onclick="flugAmOrt('${p.id}')"
+        title="Neuen Flug mit diesem Ort eintragen">${IC('<path d="M12 5v14M5 12h14"></path>')}Flug hier</button>`}
+    </div>`;
+  const mehr = !!p.info;
   return `<h3>${esc(p.name)}</h3>
     <p class="meta">${esc(kopf.join(' · '))}</p>
     ${dirs ? `<p class="rosezeile">Start bei ${esc(dirs)}</p>` : ''}
+    ${links}
+    <button type="button" class="ppmehrknopf" onclick="infoGanz()">${mehr ? 'Infos und Koordinaten' : 'Koordinaten'} ▾</button>
+    <div class="ppmehr">
     ${p.info ? `<p class="infotxt">${textMitLinks(p.info)}</p>` : ''}
     <div class="koordzeile"><span class="meta">${koord}</span>
       <button class="kopierbtn" onclick="kopiereKoord('${koord}', this)"
@@ -3029,8 +3360,37 @@ function placeInfoHTML(p){
         <svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M4 12.5l5.5 5.5L20 7"></path></svg>
-      </button></div>`;
+      </button></div></div>`;
 }
+
+/* Am Handy liegt das Infofeld als Blatt unten in der Karte: zuerst nur Name,
+   Art und Knöpfe; „Infos und Koordinaten“ oder ein Wisch nach oben zeigt alles,
+   ein Wisch nach unten macht es kleiner bzw. zu. */
+window.infoGanz = an => {
+  const pp = document.getElementById('placepanel');
+  pp.classList.toggle('ganz', typeof an === 'boolean' ? an : !pp.classList.contains('ganz'));
+};
+function initInfoWisch(){
+  const pp = document.getElementById('placepanel');
+  let y0 = null;
+  pp.querySelector('.pphandle').addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, {passive:true});
+  pp.querySelector('.pphandle').addEventListener('touchend', e => {
+    if (y0 === null) return;
+    const dy = e.changedTouches[0].clientY - y0; y0 = null;
+    if (Math.abs(dy) < 12) return infoGanz();              /* nur angetippt: umschalten */
+    if (dy < 0) infoGanz(true);
+    else if (pp.classList.contains('ganz')) infoGanz(false);
+    else closePlaceInfo();
+  });
+}
+
+/* „Flug hier“: das Flug-Formular mit diesem Ort öffnen — als Startplatz, als
+   Landeplatz oder (bei Groundhandling-Plätzen) als Ort fürs Groundhandling. */
+window.flugAmOrt = id => {
+  const p = S.places.find(x => x.id === id); if (!p) return;
+  const vorlage = p.type === 'land' ? {land:id} : p.type === 'ground' ? {kind:'gh', start:id} : {start:id};
+  openFlugForm(null, vorlage);
+};
 
 /* Die Koordinaten in die Zwischenablage legen — zum Einfügen in Google Maps und
    Ähnliches. Klappt der moderne Weg nicht (alter Browser, Seite nicht über
@@ -3071,6 +3431,7 @@ function kopiereAltmodisch(text){
 window.openPlaceInfo = id => {
   const p = S.places.find(x=>x.id===id); if (!p) return;
   infoId = id;
+  document.getElementById('placepanel').classList.remove('ganz');
   document.getElementById('pp-body').innerHTML = placeInfoHTML(p);
   document.getElementById('pp-edit').onclick = () => editPlace(id);
   document.getElementById('pp-del').onclick  = () => delPlace(id);
@@ -3482,11 +3843,12 @@ function flugFormHTML(f){
   </div>`;
 }
 
-window.openFlugForm = id => {
+window.openFlugForm = (id, vorlage) => {
   const alt = id ? S.flights.find(x=>x.id===id) : null;
   if (id && !alt) return;
+  /* `vorlage` füllt bei einem neuen Flug schon etwas aus, z. B. den Startplatz. */
   const f = alt || { id:null, date:heute(), time:'', kind:KINDDEF, start:'', land:'', mins:0,
-    dist:'', asc:'', ascM:0, ascMin:0, glider:'', harness:'', note:'', reminder:'' };
+    dist:'', asc:'', ascM:0, ascMin:0, glider:'', harness:'', note:'', reminder:'', ...(vorlage || {}) };
   document.getElementById('ff-title').firstChild.textContent = alt ? 'Flug bearbeiten' : 'Neuer Flug';
   document.getElementById('ff-body').innerHTML = flugFormHTML(f);
   document.getElementById('ff-save').disabled = false;
@@ -3659,6 +4021,9 @@ window.askDelete = id => {
    Höhen aus dem Netz eingetroffen sind. */
 function renderPlaceList(){
   setFilterState();
+  const n = sichtbareOrte().length;
+  document.getElementById('o-zahl').textContent = n === 1 ? '1 Ort' : n + ' Orte';
+  if (ansicht === 'liste') zeichneListe();
   const leer = !S.places.length
     ? 'Noch keine Orte. Klick auf „Ort hinzufügen“ und dann in die Karte.'
     : !sichtbareOrte().length ? 'Kein Ort passt zum Filter. Stell ihn anders ein oder setz ihn zurück.' : '';

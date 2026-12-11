@@ -99,7 +99,7 @@ alter table places drop column if exists link;
 ```
 
 Ein Ort braucht **keinen Flug**. Orte, an denen du noch nie warst, gehören ausdrücklich
-hier hinein — sie sind auf der Karte orange statt farbig.
+hier hinein — sie sind auf der Karte gestrichelt statt durchgezogen.
 
 **`gear`** — Ausrüstung
 `id, user_id, kind, name, gclass, created_at` · `kind`: `glider` | `harness`
@@ -314,8 +314,10 @@ untereinander, jeweils mit Datum, Uhrzeit und Strecke darüber, neueste zuerst.
 Der Ortsteil ist die **Sammlung aller Plätze** — die geflogenen und die, die noch auf der
 Liste stehen. Er steht darum gleich hinter „Flüge“.
 
-Beim Öffnen ist **nur die Karte** zu sehen, über die ganze Breite — ohne Kennzahlenleiste
-oben und ohne Liste daneben. Über der Karte steht die Filterleiste, unter ihr die Legende. Was zu einem
+Beim Öffnen ist **die Karte** zu sehen, über die ganze Breite — ohne Kennzahlenleiste
+oben. Ganz oben in der Karte-Kachel steht der Umschalter **Karte | Liste** mit der Anzahl
+der gerade sichtbaren Orte („7 Orte“), darunter die Filterleiste, unter der Karte die
+Legende (am Handy stattdessen ein „?“ in der Karte). Was zu einem
 Ort gespeichert ist, zeigt ein **Klick auf den Punkt** (siehe „Auf einen Ort klicken“).
 Nur solange ein Ort angelegt oder bearbeitet wird, rückt **rechts das Formular** neben die
 Karte; danach ist die Karte wieder allein.
@@ -371,13 +373,13 @@ Ein Ort ist **Startplatz**, **Landeplatz**, **Groundhandling** (Platz fürs Grou
 
 **Alpin** ist für Orte ohne Fliegen — Hochtouren, Kletterei, Klettersteige. Ein Alpin-Ort
 steht in der Karte als blitzblauer HMS-Karabiner statt als Punkt, ist immer blitzblau (nie
-orange oder gestrichelt für „noch kein Flug“), hat keine Startrichtungen und erscheint bei
+gestrichelt für „noch kein Flug“), hat keine Startrichtungen und erscheint bei
 keinem Flug in der Auswahl von Start- oder Landeplatz — auch nicht beim Groundhandling.
 Im Filter über der Karte lässt er sich mit „Alpin“ ein- und ausblenden; beim Öffnen ist er aus.
 
 **Family Spot** ist ein Ausflugsziel mit der Familie — Badesee, Spielplatz, Hütte und
 Ähnliches. Er verhält sich wie ein Alpin-Ort, nur mit eigenem Zeichen: ein **violettes Herz**
-statt eines Punkts, immer violett (nie orange oder gestrichelt), keine Startrichtungen, und
+statt eines Punkts, immer violett (nie gestrichelt), keine Startrichtungen, und
 bei keinem Flug in der Auswahl — auch nicht beim Groundhandling. Im Filter heißt der Knopf
 „Family“; beim Öffnen ist er aus. Damit er gespeichert werden kann, muss die Datenbank die Art kennen (SQL siehe
 „Später dazugekommene Felder“).
@@ -421,26 +423,39 @@ alten Sicherung.
 
 ### Die Farbe der Punkte
 
-Die Farbe sagt, ob an dem Ort schon ein Flug im Flugbuch steht:
+**Eine Regel für alle Orte** (seit Dezember 2026): Die **Farbe sagt nur die Art**, und
+**gestrichelt heißt „noch kein Flug“**.
 
-| Farbe | heißt |
+| Zeichen | heißt |
 | --- | --- |
-| **Orange, gestrichelt** | an diesem Start- oder Groundhandling-Platz steht **noch kein Flug** |
-| **Hellgrün** | Landeplatz, an dem **noch kein Flug** eingetragen ist |
-| **Rot** | Startplatz, an dem schon geflogen wurde |
-| **Blau** | Landeplatz mit Eintrag |
-| **Grün** | Groundhandling-Platz mit Eintrag |
-| **Blitzblau, Karabiner** | Alpin-Ort — immer gleich, weil dort nicht geflogen wird |
-| **Violett, Herz** | Family Spot — immer gleich, weil dort nicht geflogen wird |
+| **Rosa** (mit Fächer, wenn Richtungen eingetragen sind) | Startplatz |
+| **Blau** | Landeplatz |
+| **Grün** | Groundhandling-Platz |
+| **Blitzblau, Karabiner** | Alpin-Ort — nie gestrichelt, weil dort nicht geflogen wird |
+| **Violett, Herz** | Family Spot — nie gestrichelt, weil dort nicht geflogen wird |
+| **gestrichelt** (in der Farbe der Art) | an diesem Start-, Lande- oder Groundhandling-Platz steht **noch kein Flug** |
 
-Ein orangener Punkt wird also von selbst rot (beziehungsweise grün), ein hellgrüner
-Landeplatz von selbst blau, sobald der erste Flug an diesem Ort eingetragen ist. Unter der Karte steht die Legende dazu — sie ist
-der Schlüssel für die Farben; gefiltert wird in der Filterleiste über der Karte.
+Sobald der erste Flug an einem Ort eingetragen ist, wird sein Zeichen von selbst
+durchgezogen; die Farbe bleibt. Ob geflogen oder nicht, hängt damit nicht an der Farbe —
+auch für Menschen mit Rot-Grün-Schwäche eindeutig.
 
-Start- und Groundhandling-Plätze ohne Eintrag sind zusätzlich **gestrichelt** gezeichnet, geflogene
-durchgezogen. So hängt der Unterschied nicht allein an der Farbe — Rot und Orange liegen nah
-beieinander, und nicht jedes Auge trennt sie zuverlässig. **Landeplätze** sehen dagegen immer
-gleich aus (durchgezogener Kreis) — ohne Eintrag sind sie nur **hellgrün** statt blau.
+Früher galt eine andere Regel: Start- und Groundhandling-Plätze ohne Flug waren **orange**,
+Landeplätze ohne Flug **hellgrün**. Beides gibt es nicht mehr.
+
+Die **Legende** erklärt genau diese sechs Zeichen. Am PC steht sie in einer Zeile unter der
+Karte. Am Handy fehlt sie dort; stattdessen sitzt unten links in der Karte ein kleiner
+**„?“-Knopf**, der sie als Feld aufklappt (× schließt es wieder).
+
+### Tippflächen und Gruppen
+
+Jedes Ortszeichen sitzt in einem unsichtbaren, größeren Kasten, der den Klick annimmt —
+am PC 34, am Handy 44 Bildpunkte groß. Am Handy sind die Zeichen selbst außerdem etwas
+größer. So trifft auch ein Finger den Ort, ohne genau zielen zu müssen.
+
+**Weit herausgezoomt** (unter Zoomstufe 11, also mehr als ein Tal im Bild) würden sich nahe
+Orte überdecken. Dann werden sie zu einem **dunklen Kreis mit ihrer Anzahl** zusammengefasst;
+ein Klick darauf zoomt so weit hinein, dass sie einzeln zu sehen sind. Wer mit der Maus
+darauf zeigt, sieht die Namen. Der Ort mit offenem Infofeld wird nie zusammengefasst.
 
 ### Das Symbol der Startplätze
 
@@ -455,15 +470,32 @@ werden gar nicht gezeichnet.
 
 **Unverändert bleiben:** Landeplätze, Groundhandling-Plätze und Startplätze, bei denen noch keine
 Richtung eingetragen ist. Sie sind weiter der schlichte Punkt. Alpin-Orte haben ihren
-Karabiner. Auch Farbe und Strichart
-bleiben, wie sie waren: Die Farbe sagt die Art des Orts, gestrichelt heißt „noch kein Flug“
-(beim Landeplatz stattdessen hellgrün, siehe „Die Farbe der Punkte“) — das gilt für das Symbol genauso wie für den Punkt.
+Karabiner, Family Spots ihr Herz. Für Farbe und Strichart gilt dieselbe Regel wie überall:
+Die Farbe sagt die Art des Orts, gestrichelt heißt „noch kein Flug“ (siehe „Die Farbe der
+Punkte“) — das gilt für das Symbol genauso wie für den Punkt.
 
 ### Auf einen Ort klicken
 
 Ein **Klick auf einen Punkt** öffnet sein **Infofeld** in der Karte: Name, Art, Höhe, wie
 viele Flüge daran hängen, die Startrichtungen und der gespeicherte Text mit seinen
-anklickbaren Links. Jeder Link öffnet sich in einem neuen Fenster. Darin sitzen drei Knöpfe:
+anklickbaren Links. Jeder Link öffnet sich in einem neuen Fenster.
+
+Unter Name und Startrichtungen stehen drei **Abkürzungen**:
+
+- **Hinfahren** — öffnet Google Maps mit der Route zu diesem Ort (am Handy meist gleich in
+  der App).
+- **Wetter** — öffnet Windy genau an diesem Ort (Wind, Böen, Wolken).
+- **Flug hier** — öffnet das Formular „Neuer Flug“, in dem dieser Ort schon eingetragen ist:
+  ein Startplatz als Startplatz, ein Landeplatz als Landeplatz, ein Groundhandling-Platz mit
+  der Art „Groundhandling“. Bei Alpin-Orten und Family Spots fehlt dieser Knopf.
+
+**Am Handy** liegt das Infofeld als **Blatt am unteren Kartenrand** über die ganze Breite.
+Zuerst ist es klein: Name, Art, die drei Abkürzungen und die Knöpfe unten. Ein Tipp auf
+**„Infos und Koordinaten ▾“** — oder ein Wisch am Griff oben nach oben — zeigt alles. Ein
+Wisch nach unten macht es wieder klein, ein zweiter schließt es. Die obere Kartenhälfte
+bleibt frei; ein Tipp dorthin schließt das Blatt ebenfalls.
+
+Ganz unten sitzen drei Knöpfe:
 
 - **Bearbeiten** — öffnet rechts das Formular mit allen Angaben. Von dort aus lässt sich der
   Ort umbenennen, seine Art und den Text ändern, und ein **Klick in die Karte verschiebt
@@ -478,7 +510,15 @@ Google Maps, Komoot und fast jede Karten-App direkt. Der Knopf zeigt kurz ein gr
 und eine Meldung bestätigt, was kopiert wurde. Im Vollbild funktioniert er genauso.
 
 - **Neu anlegen:** „Ort hinzufügen“ (Knopf oben rechts in der Karte), dann in die Karte klicken, Name und Art eintragen, speichern.
-  Das Formular geht sofort auf, damit sich die Stelle auch über die Koordinaten eintragen lässt.
+  Am PC geht das Formular sofort rechts auf, damit sich die Stelle auch über die Koordinaten eintragen lässt.
+  **Am Handy** erscheint stattdessen ein rosa **Fadenkreuz in der Kartenmitte** und unten eine
+  Leiste „Karte schieben, bis das Kreuz auf dem Platz sitzt“ mit dem Knopf **Hier setzen** — man
+  schiebt also die Karte unter das Kreuz, statt mit dem Finger zu zielen. Ein Tipp in die Karte
+  setzt den Punkt weiterhin auch direkt. Danach kommt das Formular als **Blatt von unten**
+  herein und deckt nur die untere Bildschirmhälfte ab; die Karte rückt den neuen Punkt in den
+  freien Teil darüber, wo er sich weiter ziehen lässt. *Ort speichern* und *Abbrechen* bleiben
+  unten im Blatt immer zu sehen. Beim *Bearbeiten* eines Orts kommt das Blatt genauso.
+  Die rosa Hinweiszeile unter der Karte gibt es am Handy nicht.
 - **Ändern:** *Bearbeiten* im Infofeld. Solange du bearbeitest,
   ist der Ort in der Karte gestrichelt eingekreist. *Änderungen speichern* übernimmt alles,
   *Abbrechen* verwirft es.
@@ -572,7 +612,10 @@ passen. Wer die Treffer sehen will, nimmt den Knopf mit der Kartennadel unten re
 nicht; beim nächsten Laden der Seite sind wieder alle Orte da.
 
 Zugeklappt (etwa auf dem **Handy**) zeigt die Leiste nur die Zeile **Filter**. Ein Tipp
-darauf klappt sie auf und wieder zu. Ist etwas eingestellt, steht in der Zeile kurz, was
+darauf klappt sie auf und wieder zu. Aufgeklappt liegt der Filter als **Feld über der
+Karte**, statt sie nach unten aus dem Bild zu schieben. Unten im Feld stehen *Zurücksetzen*
+und ein großer Knopf **„7 Orte zeigen“** — die Zahl sagt gleich, wie viele Orte zum Filter
+passen („Kein Ort passt“, wenn keiner); ein Tipp darauf schließt den Filter. Ist etwas eingestellt, steht in der Zeile kurz, was
 gilt — etwa „W · neu“. Ein Ort aus der Suchliste klappt die Leiste wieder zu, damit die
 Karte frei ist.
 
@@ -581,7 +624,23 @@ wird, ist er rot und heißt *Abbrechen*. Am Handy ist er ein **runder rosa Knopf
 (beim Setzen ein dunkler mit ×), damit er weniger Karte verdeckt. Im Vollbild beendet er das Vollbild, weil das
 Formular neben der Karte steht.
 
-Die **Legende unter der Karte** erklärt nur die Farben; gefiltert wird in der Leiste.
+Die **Legende unter der Karte** erklärt nur die Zeichen; gefiltert wird in der Leiste.
+
+### Karte oder Liste
+
+Oben in der Kachel schaltet **Karte | Liste** um. Die **Liste** steht an der Stelle der Karte,
+gleich hoch, und zeigt dieselben Orte — **der Filter gilt auch hier**. Jede Zeile hat das
+Kartenzeichen des Orts, den Namen und darunter Art, Höhe, Anzahl Flüge und Startrichtungen.
+
+Sortiert wird oben nach **Name** (Grundeinstellung), **Flüge** (meiste zuerst, die Zahl
+steht rechts), **Höhe** (höchste zuerst) oder **Entfernung** (nächste zuerst, die Kilometer
+stehen rechts, Luftlinie). Für „Entfernung“ fragt der Browser einmal nach deinem Standort;
+er wird nur dafür verwendet und nirgends gespeichert. Ohne Erlaubnis bleibt die bisherige
+Sortierung, und eine Meldung sagt warum.
+
+Ein Tipp auf einen Ort schaltet zur Karte, schiebt sie dorthin und öffnet sein Infofeld.
+Solange ein Ort angelegt oder bearbeitet wird, lässt sich nicht zur Liste wechseln. Beim
+Neuladen steht wieder die Karte da.
 
 ### Vollbild
 
