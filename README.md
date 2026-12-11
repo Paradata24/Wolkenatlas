@@ -2,7 +2,7 @@
 
 Persönliches digitales Flugbuch für Gleitschirmflüge. Läuft auf PC und Handy — im Browser
 und als App auf dem Home-Bildschirm (siehe „Web-App „Wolkenatlas““).
-Repository: `paradata24/wolkenatlas` · Stand dieser Beschreibung: November 2026.
+Repository: `paradata24/wolkenatlas` · Stand dieser Beschreibung: Dezember 2026.
 
 Bis November 2026 hieß die Seite „Flugbuch“. Der Name **Wolkenatlas** steht seither im
 Titel, in der Kopfzeile, auf der Anmeldeseite und unter dem App-Symbol. Im Text der Seite
@@ -32,13 +32,21 @@ Darum gilt im Chat:
 
 | Reiter | wofür |
 | --- | --- |
-| **Flüge** | Kennzahlen oben, darunter die Tabelle aller Flüge — zugleich das Eingabeformular |
+| **Flüge** | Kennzahlen oben, darunter alle Flüge (am PC als Tabelle, am Handy als Kärtchen); „Flug eintragen“ öffnet das Formular |
 | **Orte** | Karte mit allen Start-, Lande- und Übungsplätzen und Alpin-Orten, mit Filter und Geländefarben |
 | **S.o.S.** | Stay or Start: Ampel-Check für Hike & Fly, liegt nur im Handy und geht auch ohne Netz |
 | **Reminder** | alle Kommentare und Reminder zu den Flügen, wie ein Tagebuch |
 | **Ausrüstung** | Schirme (mit Klasse) und Gurtzeuge, mit Anzahl Flüge und Flugzeit |
 | **Statistik** | Säulenbild pro Monat und Auswertung nach Art, Ort und Ausrüstung |
 | **Sicherung** | komplettes Flugbuch als JSON herunterladen und wieder einlesen; CSV für Excel |
+
+**Am PC** stehen alle sieben Reiter als Text oben rechts in der Kopfzeile. **Am Handy**
+(Bildschirm bis 640 Pixel breit) wandern sie als **Leiste an den unteren Rand**, mit Symbol
+und kurzem Namen: *Flüge*, *Orte*, *S.o.S.*, *Reminder* und *Mehr*. Unter **Mehr** klappt
+ein kleines Menü mit *Ausrüstung*, *Statistik* und *Sicherung* auf; ein Tipp daneben schließt
+es. Der gerade offene Reiter leuchtet rosa — bei den drei aus dem Menü leuchtet *Mehr*.
+Die E-Mail-Adresse neben dem Namen steht am Handy nicht mehr, um Platz zu sparen.
+Wer den Reiter wechselt, landet oben auf der neuen Seite.
 
 ## Aufbau
 
@@ -210,9 +218,17 @@ Monat und zu keinem Jahr; sie zählen nur bei *Flüge insgesamt* mit. Die Beschr
 sind verschieden lang und brechen in schmalen Fenstern um; die Zahl sitzt darum immer
 unten im Feld, damit alle Zahlen auf einer Linie stehen.
 
-Darunter **eine Tabelle mit allen Flügen** — eine Zeile pro Flug.
-Damit sie kompakt bleibt, stehen zusammengehörende Angaben **übereinander** in einer Zelle
-(oben die wichtigere, darunter kleiner und grau die zweite):
+Die Kennzahlen stehen **nur in den Reitern „Flüge“ und „Statistik“**. Am Handy sind sie
+kleiner, drei nebeneinander. Im Reiter „Flüge“ zeigt das Handy davon nur **eine Zeile mit
+drei Zahlen** — *Flüge dieses Jahr*, *Flüge insgesamt*, *Flugzeit dieses Jahr* —, damit
+die Flüge gleich darunter beginnen. Alle sechs stehen am Handy im Reiter „Statistik“.
+
+Darunter **alle Flüge**, sortiert nach Datum und Startzeit, neueste zuerst; Flüge ohne
+Datum stehen ganz oben.
+
+**Am PC: eine Tabelle**, eine Zeile pro Flug. Damit sie kompakt bleibt, stehen
+zusammengehörende Angaben **übereinander** in einer Zelle (oben die wichtigere, darunter
+kleiner und grau die zweite):
 
 | Spalte | oben | darunter |
 | --- | --- | --- |
@@ -224,38 +240,62 @@ Damit sie kompakt bleibt, stehen zusammengehörende Angaben **übereinander** in
 | Ausrüstung | Schirm, dahinter die Schirmklasse | Gurtzeug |
 | Notiz | Knopf für den Kommentar | roter Knopf für den Reminder |
 
-Sortiert nach Datum und Startzeit, neueste zuerst; Flüge ohne Datum stehen ganz oben.
 Fehlt eine Angabe, bleibt die Zelle leer. Lange Namen bei der Ausrüstung werden
 abgeschnitten — der ganze Name steht im Fenster, das ein Klick auf die Zeile öffnet.
 
 Die **Liste rollt in sich selbst**: Sie bekommt genau die Höhe, die unter den Kennzahlen
 noch auf den Schirm passt. Beim Blättern bleiben darum die Zahlen oben und die
 Spaltenüberschriften stehen, egal wie viele Flüge drinstehen. Auf sehr flachen Fenstern
-und auf dem Handy behält die Liste mindestens 260 Pixel Höhe — dort rollt dann auch die
-Seite selbst noch ein Stück.
+behält die Liste mindestens 260 Pixel Höhe — dort rollt dann auch die Seite selbst noch ein Stück.
+
+**Am Handy: Kärtchen** statt der breiten Tabelle, eins pro Flug, und die Liste läuft
+einfach mit der Seite. Auf jedem Kärtchen steht:
+
+- oben klein Datum und Startzeit, rechts die Marken **Notiz** (grau) und **Reminder** (rosa),
+  wenn dazu etwas geschrieben ist,
+- groß die Art des Flugs und rechts die Flugdauer,
+- die Strecke: Startplatz → Landeplatz (bei Groundhandling nur der Ort),
+- klein darunter das Aufstiegs-Symbol (bei „zu Fuß“ mit Höhenmetern und Dauer), die
+  Kilometer und der Schirm mit Klasse.
+
+Fehlt eine Angabe, fällt sie einfach weg. Ein Tipp aufs Kärtchen öffnet das Fenster mit
+allen Angaben. Welche Ansicht zu sehen ist, entscheidet allein die Breite des Bildschirms
+(bis 640 Pixel: Kärtchen).
 
 Die **Schirmklasse** wird nicht pro Flug eingetragen, sondern einmal beim Schirm im
 Reiter „Ausrüstung“. In der Flugtabelle steht sie als kleines Kürzel hinter dem
 Schirmnamen und lässt sich dort nicht ändern.
 
-Oben rechts an der Tabelle sitzt das **Plus**: Es legt oben eine leere Zeile an, in die du
-einen neuen Flug einträgst. Ein eigenes Eingabeformular gibt es nicht mehr, die Tabelle
-*ist* das Formular.
+### Flug eintragen und ändern
 
-**Einen bestehenden Flug änderst du über die Zeile selbst:** ein Klick darauf öffnet das
-Fenster mit allen Angaben, dort führt *Bearbeiten* zurück in die Tabelle und springt zu
-genau dieser Zeile. Einen eigenen Stift-Knopf über der Tabelle gibt es dafür nicht mehr.
+Oben rechts über den Flügen sitzt der Knopf **„+ Flug eintragen“**. Er öffnet ein
+**Formular**, in dem alle Angaben mit Beschriftung untereinander stehen — am Handy über den
+ganzen Bildschirm, *Speichern* bleibt dabei immer unten zu sehen. Die Felder:
 
-Sobald bearbeitet wird — durch das Plus oder über eine Zeile — werden alle Zellen zu
-Eingabefeldern, und oben rechts stehen *Speichern* und *Abbrechen*. *Abbrechen* verwirft
-alles Ungespeicherte (mit Rückfrage). In diesem Zustand steht am Zeilenende auch das
-× zum Löschen des Flugs.
+Datum (vorausgefüllt mit heute) und Startzeit · Art · Startplatz · Landeplatz ·
+Flugdauer (Std:Min) und Strecke in km · Aufstieg · bei „zu Fuß“ Höhenmeter und
+Aufstiegsdauer · Schirm · Gurtzeug · **Kommentar** · **Reminder** (mit rosa Rand).
 
-In der Spalte **Notiz** ganz rechts stehen zwei runde Knöpfe übereinander: oben der
+Bei **Groundhandling** heißt das Ortsfeld „Ort“ und der Landeplatz fällt weg. Bei Auto
+oder Bahn verschwinden Höhenmeter und Aufstiegsdauer. Kein Feld ist Pflicht. Ein ganz
+leeres Formular wird nicht gespeichert („Noch nichts eingetragen.“).
+
+**Einen bestehenden Flug änderst du über den Flug selbst:** ein Klick auf die Zeile (am
+Handy aufs Kärtchen) öffnet das Fenster mit allen Angaben, dort öffnet *Bearbeiten*
+dasselbe Formular mit den Angaben dieses Flugs. Gelöscht wird ein Flug im Fenster über
+*Löschen*, wie bisher mit Rückfrage.
+
+Wer im Formular etwas eingetippt hat und dann *Abbrechen*, das × oder die Esc-Taste
+drückt oder daneben klickt, wird gefragt, ob die Änderungen verworfen werden sollen.
+
+Früher war die Tabelle selbst das Eingabeformular (das Plus legte eine leere Zeile an,
+*Bearbeiten* machte alle Zellen zu Eingabefeldern). Das gibt es seit Dezember 2026 nicht
+mehr, weil es am Handy kaum zu bedienen war.
+
+In der Spalte **Notiz** der Tabelle ganz rechts stehen zwei runde Knöpfe übereinander: oben der
 **Kommentar** (in der Datenbank die Spalte `note`), darunter der **rote** für den Reminder.
-Ein Kreis mit `+` heißt leer, ein Punkt heißt: da steht schon etwas drin. Bei einem
-gespeicherten Flug wird der Text sofort gespeichert, bei einer neuen Zeile zusammen mit
-der Zeile.
+Ein Kreis mit `+` heißt leer, ein Punkt heißt: da steht schon etwas drin. Ein Klick darauf
+öffnet ein kleines Textfenster; der Text wird sofort gespeichert.
 
 Der Reiter **Reminder** ist das Tagebuch: dort stehen alle Kommentare und Reminder
 untereinander, jeweils mit Datum, Uhrzeit und Strecke darüber, neueste zuerst.
