@@ -33,7 +33,7 @@ Darum gilt im Chat:
 | Reiter | wofür |
 | --- | --- |
 | **Flüge** | Kennzahlen oben, darunter alle Flüge (am PC als Tabelle, am Handy als Kärtchen); „Flug eintragen“ öffnet das Formular |
-| **Orte** | Karte mit allen Start-, Lande- und Übungsplätzen, Alpin-Orten und Family Spots, mit Filter und Geländefarben |
+| **Orte** | Karte mit allen Start-, Lande- und Groundhandling-Plätzen, Alpin-Orten und Family Spots, mit Filter und Geländefarben |
 | **S.o.S.** | Stay or Start: Ampel-Check für Hike & Fly, liegt nur im Handy und geht auch ohne Netz |
 | **Reminder** | alle Kommentare und Reminder zu den Flügen, wie ein Tagebuch |
 | **Ausrüstung** | Schirme (mit Klasse) und Gurtzeuge, mit Anzahl Flüge und Flugzeit |
@@ -77,7 +77,7 @@ sodass jedes Konto nur eigene Zeilen sieht.
 
 **`places`** — Start- und Landeplätze
 `id, user_id, name, type, lat, lng, dirs, elev, info, created_at`
-`type`: `start` | `land` | `ground` (Übungsgelände) | `alpin` (Touren, Kletterei, Klettersteige) | `family` (Family Spot: Ausflugsziel mit der Familie)
+`type`: `start` | `land` | `ground` (Groundhandling-Platz; hieß bis Dezember 2026 in der Anzeige „Übungsgelände“) | `alpin` (Touren, Kletterei, Klettersteige) | `family` (Family Spot: Ausflugsziel mit der Familie)
 Frühere Versionen kannten zusätzlich `both` („Start und Landung“) und `exp` („Startplatz
 (experimentell)“). Beide Arten gibt es nicht mehr — siehe „Von ‚Start und Landung‘ zu zwei
 Punkten“ und „Experimentelle Startplätze“.
@@ -366,7 +366,7 @@ holt sie der Knopf mit der Kartennadel herbei.
 
 ### Die Art des Orts
 
-Ein Ort ist **Startplatz**, **Landeplatz**, **Übungsgelände** (fürs Groundhandling),
+Ein Ort ist **Startplatz**, **Landeplatz**, **Groundhandling** (Platz fürs Groundhandling; hieß früher „Übungsgelände“),
 **Alpin** oder **Family Spot**. Mehr Arten gibt es nicht.
 
 **Alpin** ist für Orte ohne Fliegen — Hochtouren, Kletterei, Klettersteige. Ein Alpin-Ort
@@ -425,11 +425,11 @@ Die Farbe sagt, ob an dem Ort schon ein Flug im Flugbuch steht:
 
 | Farbe | heißt |
 | --- | --- |
-| **Orange, gestrichelt** | an diesem Start- oder Übungsplatz steht **noch kein Flug** |
+| **Orange, gestrichelt** | an diesem Start- oder Groundhandling-Platz steht **noch kein Flug** |
 | **Hellgrün** | Landeplatz, an dem **noch kein Flug** eingetragen ist |
 | **Rot** | Startplatz, an dem schon geflogen wurde |
 | **Blau** | Landeplatz mit Eintrag |
-| **Grün** | Übungsgelände mit Eintrag |
+| **Grün** | Groundhandling-Platz mit Eintrag |
 | **Blitzblau, Karabiner** | Alpin-Ort — immer gleich, weil dort nicht geflogen wird |
 | **Violett, Herz** | Family Spot — immer gleich, weil dort nicht geflogen wird |
 
@@ -437,7 +437,7 @@ Ein orangener Punkt wird also von selbst rot (beziehungsweise grün), ein hellgr
 Landeplatz von selbst blau, sobald der erste Flug an diesem Ort eingetragen ist. Unter der Karte steht die Legende dazu — sie ist
 der Schlüssel für die Farben; gefiltert wird in der Filterleiste über der Karte.
 
-Start- und Übungsplätze ohne Eintrag sind zusätzlich **gestrichelt** gezeichnet, geflogene
+Start- und Groundhandling-Plätze ohne Eintrag sind zusätzlich **gestrichelt** gezeichnet, geflogene
 durchgezogen. So hängt der Unterschied nicht allein an der Farbe — Rot und Orange liegen nah
 beieinander, und nicht jedes Auge trennt sie zuverlässig. **Landeplätze** sehen dagegen immer
 gleich aus (durchgezogener Kreis) — ohne Eintrag sind sie nur **hellgrün** statt blau.
@@ -453,7 +453,7 @@ Nebeneinanderliegende Richtungen ergeben zusammen einen Fächer — aus *N, NO, 
 ein Viertelkranz von oben nach rechts. Richtungen, bei denen nicht gestartet werden kann,
 werden gar nicht gezeichnet.
 
-**Unverändert bleiben:** Landeplätze, Übungsgelände und Startplätze, bei denen noch keine
+**Unverändert bleiben:** Landeplätze, Groundhandling-Plätze und Startplätze, bei denen noch keine
 Richtung eingetragen ist. Sie sind weiter der schlichte Punkt. Alpin-Orte haben ihren
 Karabiner. Auch Farbe und Strichart
 bleiben, wie sie waren: Die Farbe sagt die Art des Orts, gestrichelt heißt „noch kein Flug“
@@ -538,12 +538,12 @@ Von links nach rechts:
   **W**: Dann bleiben nur die **Startplätze** stehen, an denen bei West gestartet werden
   kann. Mehrere Richtungen heißen „oder“: **SW und W** zeigt jeden Platz, der bei mindestens
   einer der beiden geht. Nochmal antippen nimmt eine Richtung wieder weg. Landeplätze,
-  Übungsgelände, Alpin-Orte und Family Spots haben keine Startrichtung und fallen heraus, sobald hier etwas gewählt ist.
+  Groundhandling-Plätze, Alpin-Orte und Family Spots haben keine Startrichtung und fallen heraus, sobald hier etwas gewählt ist.
 - **Neu oder geflogen** — *Alle* · *Neue* (noch kein Flug im Flugbuch) · *Geflogen* (schon
   mindestens ein Flug dort). *W* + *Neue* heißt also: „neue Startplätze, die bei Westwind
   gehen“.
-- **Zeigen** — *Start*, *Landung*, *Übung*, *Alpin*, *Family*: welche Arten von Orten zu sehen sind.
-  **Beim Öffnen sind nur die Orte zum Fliegen an** (*Start*, *Landung*, *Übung*); *Alpin* und
+- **Zeigen** — *Start*, *Landung*, *Groundhandling*, *Alpin*, *Family*: welche Arten von Orten zu sehen sind.
+  **Beim Öffnen sind nur die Orte zum Fliegen an** (*Start*, *Landung*, *Groundhandling*); *Alpin* und
   *Family* sind aus und werden erst mit einem Klick eingeblendet. Das gilt als Grundzustand —
   die Filterzeile meldet dann nichts als „eingestellt“, und *Zurücksetzen* kehrt genau dahin
   zurück. Wer einen Ort einer ausgeblendeten Art speichert (etwa einen neuen Family Spot),
@@ -676,7 +676,7 @@ dem Ort über *Ort speichern* beziehungsweise *Änderungen speichern*.
 Die gewählten Richtungen stehen danach im Kartensymbol, im Kästchen, das
 beim Zeigen auf den Punkt in der Karte aufgeht, und im Infofeld des Orts. Über dieselbe
 Windrose lässt sich im Filter suchen, wo bei einer bestimmten Richtung gestartet werden kann. Wird ein Ort auf **Landeplatz**,
-**Übungsgelände** oder **Alpin** umgestellt, verschwindet die Windrose und die Richtungen werden beim
+**Groundhandling** oder **Alpin** umgestellt, verschwindet die Windrose und die Richtungen werden beim
 Speichern geleert — dort gibt es keine Startrichtung.
 
 Fehlt die Spalte `dirs` in der Datenbank noch, steht an der Stelle der Windrose ein Hinweis,

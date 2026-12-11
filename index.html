@@ -813,7 +813,7 @@
                 <div class="fsegs" id="f-typen" role="group" aria-label="Art des Orts">
                   <button type="button" data-typ="start">Start</button>
                   <button type="button" data-typ="land">Landung</button>
-                  <button type="button" data-typ="ground">Übung</button>
+                  <button type="button" data-typ="ground">Groundhandling</button>
                   <button type="button" data-typ="alpin">Alpin</button>
                   <button type="button" data-typ="family">Family</button>
                 </div>
@@ -858,7 +858,7 @@
         <div class="legend" id="legend">
           <span class="legitem"><i class="dot" style="color:var(--start)"></i> Startplatz</span>
           <span class="legitem"><i class="dot" style="color:var(--chart)"></i> Landeplatz</span>
-          <span class="legitem"><i class="dot" style="color:var(--ground)"></i> Übungsgelände</span>
+          <span class="legitem"><i class="dot" style="color:var(--ground)"></i> Groundhandling</span>
           <span class="legitem"><span class="kara" id="leg-alpin"></span> Alpin</span>
           <span class="legitem"><span class="kara" id="leg-family"></span> Family Spot</span>
           <span class="legsep" aria-hidden="true"></span>
@@ -880,7 +880,7 @@
             <select id="p-type">
               <option value="start">Startplatz</option>
               <option value="land">Landeplatz</option>
-              <option value="ground">Übungsgelände</option>
+              <option value="ground">Groundhandling</option>
               <option value="alpin">Alpin</option>
               <option value="family">Family Spot</option>
             </select></div>
@@ -1146,10 +1146,10 @@ const KINDS = {hikefly:'Hike & Fly', thermik:'Thermik/Soaring', schule:'Ausbildu
    Umstellung nicht ohne Beschriftung dasteht. Auswählen lässt er sich nicht mehr. */
 const COLOR = {start:'#C0326B', land:'#2E5A88', both:'#A8813F', ground:'#3F7D62', alpin:'#0096FF',
                family:'#8E44D8'};
-const TYPEN = {start:'Start', land:'Landung', both:'Start + Landung', ground:'Übungsgelände', alpin:'Alpin',
+const TYPEN = {start:'Start', land:'Landung', both:'Start + Landung', ground:'Groundhandling', alpin:'Alpin',
                family:'Family Spot'};
 /* Wie die Arten in der Legende unter der Karte heißen. */
-const ARTLBL = {start:'Startplatz', land:'Landeplatz', ground:'Übungsgelände', alpin:'Alpin',
+const ARTLBL = {start:'Startplatz', land:'Landeplatz', ground:'Groundhandling', alpin:'Alpin',
                 family:'Family Spot'};
 /* Alpin-Orte (Touren, Kletterei, Klettersteige) und Family Spots (Ausflugsziele mit
    der Familie) haben mit Flügen nichts zu tun: Sie haben immer ihre eigene Farbe,
@@ -2411,7 +2411,7 @@ function passtFilter(p){
   /* Wind: der Ort zählt, wenn dort bei *mindestens einer* der gewählten
      Richtungen gestartet werden kann. Kommt morgen Westwind, tippt man W an und
      sieht alle Startplätze, die bei West gehen. Orte ohne Startrichtung
-     (Landeplatz, Übungsgelände) fallen dabei heraus. */
+     (Landeplatz, Groundhandling) fallen dabei heraus. */
   if (F.dirs.length){
     const d = dirsIn(p.dirs);
     if (!F.dirs.some(x => d.includes(x))) return false;
@@ -2430,7 +2430,7 @@ function initFilter(){
     F.log = b.dataset.log;
     applyFilter();
   });
-  /* Start / Landung / Übung / Alpin — jede Art lässt sich einzeln an- und abwählen. */
+  /* Start / Landung / Groundhandling / Alpin / Family — jede Art lässt sich einzeln an- und abwählen. */
   document.getElementById('f-typen').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     const t = b.dataset.typ;
@@ -2682,7 +2682,7 @@ function cursorStil(){
    Osten rechts. So ist auf einen Blick zu sehen, welcher Platz zum Wind passt,
    ohne ihn erst anzuklicken.
 
-   Orte ohne Startrichtung — Landeplätze, Übungsgelände und Startplätze, bei denen
+   Orte ohne Startrichtung — Landeplätze, Groundhandling-Plätze und Startplätze, bei denen
    noch keine Richtung eingetragen ist — bleiben der schlichte Punkt von bisher. */
 
 /* Das Symbol ist 34 × 34 Bildpunkte groß, der Ort selbst sitzt genau in der Mitte. */
@@ -2931,7 +2931,7 @@ window.savePlace = async () => {
   if (!pending){ toast('Bitte zuerst in die Karte klicken.'); return; }
   if (!name){ toast('Der Ort braucht einen Namen.'); document.getElementById('p-name').focus(); return; }
 
-  /* Bei einem reinen Lande- oder Übungsgelände werden die Richtungen geleert. */
+  /* Bei einem reinen Lande- oder Groundhandling-Platz werden die Richtungen geleert. */
   const extra = HAS.dirs
     ? { dirs: startet(type) ? (dirSort(pendingDirs).join(',') || null) : null } : {};
 
