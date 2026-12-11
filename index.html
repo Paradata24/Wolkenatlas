@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
   :root{
-    --paper:#F6F8FA; --panel:#FFFFFF; --ink:#15202B; --muted:#67788A; --line:#DCE3EA;
+    --paper:#F6F8FA; --panel:#FFFFFF; --ink:#15202B; --muted:#55667A; --line:#DCE3EA;
     --chart:#2E5A88; --start:#C0326B; --contour:#A8813F; --ground:#3F7D62;
     --noflight:#E07A1F; --landneu:#8BC34A; --alpin:#0096FF; --r:3px;
     --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
@@ -78,7 +78,7 @@
   /* `border-right:none`: Der Strich zwischen den Feldern gehört an den Rand des
      Feldes. Ohne das hier bekommt ihn auch die Beschriftung und es steht ein
      kurzer Strich mitten im Feld. */
-  .readout .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.13em;
+  .readout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.13em;
     text-transform:uppercase;color:var(--muted);margin-bottom:3px;border-right:none}
   /* Die sechs Beschriftungen sind verschieden lang und brechen bei schmalen
      Fenstern um. Die Zahl sitzt darum immer unten im Feld — so stehen die Zahlen
@@ -95,7 +95,7 @@
   @media(max-width:820px){.cols,.cols.even{grid-template-columns:1fr}}
 
   .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
-  .card h2{font-size:11px;font-family:var(--mono);letter-spacing:.13em;text-transform:uppercase;
+  .card h2{font-size:12px;font-family:var(--mono);letter-spacing:.13em;text-transform:uppercase;
     color:var(--muted);margin:0;padding:12px 15px;border-bottom:1px solid var(--line);
     display:flex;align-items:center;gap:10px}
   .card .body{padding:15px}
@@ -116,7 +116,7 @@
   #map path.leaflet-interactive{cursor:pointer}
   #mapwrap.setzen #map path.leaflet-interactive{cursor:crosshair}
 
-  label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.11em;
+  label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.11em;
     text-transform:uppercase;color:var(--muted);margin:0 0 4px}
   label .opt{text-transform:none;letter-spacing:.02em;opacity:.7;font-style:italic}
   input,select,textarea{width:100%;font:inherit;font-size:14px;padding:7px 9px;color:var(--ink);
@@ -138,7 +138,7 @@
   .btn.wide{width:100%}
 
   table{width:100%;border-collapse:collapse;font-size:14px}
-  th{font-family:var(--mono);font-size:10px;letter-spacing:.11em;text-transform:uppercase;
+  th{font-family:var(--mono);font-size:11px;letter-spacing:.11em;text-transform:uppercase;
     color:var(--muted);text-align:left;font-weight:400;padding:0 10px 7px;
     border-bottom:1px solid var(--line);white-space:nowrap}
   td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -146,13 +146,18 @@
   td.num{font-family:var(--mono);white-space:nowrap}
   tr.click{cursor:pointer}
   tr.click:hover td{background:#F2F5F8}
-  .tag{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+  .tag{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
     padding:2px 6px;border-radius:2px;border:1px solid currentColor}
   .tag.s{color:var(--start)} .tag.l{color:var(--chart)}
   .tag.b{color:var(--contour)} .tag.g{color:var(--ground)}
-  .del{background:none;border:none;cursor:pointer;color:var(--muted);font-family:var(--mono);
-    font-size:15px;line-height:1;padding:2px 5px;border-radius:2px}
-  .del:hover{color:var(--start);background:#FCEEF3}
+  /* Löschen: ein Papierkorb, groß genug für den Finger und mit Abstand zum Rest
+     der Zeile. Vor dem Löschen kommt immer die Rückfrage. */
+  .del{background:none;border:1px solid transparent;cursor:pointer;color:var(--muted);
+    width:34px;height:34px;border-radius:8px;padding:0;display:inline-flex;
+    align-items:center;justify-content:center;line-height:0}
+  .del svg{width:17px;height:17px;display:block}
+  .del:hover{color:var(--start);background:#FCEEF3;border-color:#EBB3C8}
+  td.delzelle{text-align:right;padding-left:24px;width:1%;vertical-align:middle}
 
   .profile{display:flex;align-items:flex-end;gap:5px;height:132px;margin:6px 0 8px}
   .profile .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
@@ -161,16 +166,16 @@
   /* Die Zahl über der Säule: wie viele Flüge beziehungsweise wie viel Zeit.
      In leeren Monaten steht nichts, damit das Bild ruhig bleibt. */
   .profile .zahl{flex:none;height:14px;line-height:14px;text-align:center;white-space:nowrap;
-    font-family:var(--mono);font-size:9.5px;color:var(--muted)}
+    font-family:var(--mono);font-size:10.5px;color:var(--muted)}
   /* Der Umschalter in der Überschrift: Säulen zeigen Flüge oder Flugzeit. */
   .segs{margin-left:auto;display:inline-flex;border:1px solid var(--line);border-radius:99px;
     overflow:hidden;flex:none}
-  .seg{font:inherit;font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+  .seg{font:inherit;font-size:11px;letter-spacing:.08em;text-transform:uppercase;
     color:var(--muted);background:var(--panel);border:0;padding:4px 11px;cursor:pointer}
   .seg + .seg{border-left:1px solid var(--line)}
   .seg:hover{background:#EAEFF4;color:var(--ink)}
   .seg[aria-pressed="true"]{background:#FCEEF3;color:var(--ink);font-weight:600}
-  .months{display:flex;gap:5px;font-family:var(--mono);font-size:9px;color:var(--muted);text-align:center}
+  .months{display:flex;gap:5px;font-family:var(--mono);font-size:10px;color:var(--muted);text-align:center}
   .months span{flex:1}
 
   .empty{color:var(--muted);font-size:14px;padding:22px 15px;text-align:center;line-height:1.6}
@@ -183,7 +188,7 @@
   .sos-grid{display:grid;grid-template-columns:minmax(118px,1.5fr) repeat(3,minmax(54px,1fr));
     gap:4px 8px;align-items:center}
   .sos-corner{border-bottom:1px solid var(--line);height:100%}
-  .sos-spalte{font-family:var(--mono);font-size:10px;letter-spacing:.11em;text-transform:uppercase;
+  .sos-spalte{font-family:var(--mono);font-size:11px;letter-spacing:.11em;text-transform:uppercase;
     color:var(--muted);text-align:center;padding-bottom:7px;border-bottom:1px solid var(--line)}
   .sos-spalte.sos-wichtig{color:var(--ink);font-weight:700}
   .sos-name{font-size:14px;font-weight:600;line-height:1.25;padding:10px 0}
@@ -216,7 +221,7 @@
   .sos-bar .g{background:#2E9E4F}.sos-bar .y{background:#F2C200}.sos-bar .r{background:#E23B2E}
   .sos-bar div{min-width:0}
   .sos-reihe{display:grid;grid-template-columns:62px 1fr 56px;align-items:center;gap:11px}
-  .sos-reihe label{margin:0;font-family:var(--mono);font-size:10px;letter-spacing:.06em;
+  .sos-reihe label{margin:0;font-family:var(--mono);font-size:11px;letter-spacing:.06em;
     text-transform:uppercase}
   .sos-reihe label.y{color:#9A7A00}.sos-reihe label.r{color:#C0291B}
   .sos-reihe input[type=range]{width:100%;padding:0;background:none;border:none;cursor:pointer}
@@ -242,12 +247,12 @@
     font-family:var(--mono);font-size:18px;line-height:1;padding:2px 6px;border-radius:2px}
   .modal h2 .x:hover{color:var(--ink);background:#EAEFF4}
   .dl{display:grid;grid-template-columns:auto 1fr;gap:9px 18px;align-items:baseline;margin:0}
-  .dl dt{font-family:var(--mono);font-size:10px;letter-spacing:.11em;text-transform:uppercase;
+  .dl dt{font-family:var(--mono);font-size:11px;letter-spacing:.11em;text-transform:uppercase;
     color:var(--muted);white-space:nowrap}
   .dl dd{margin:0;font-size:14.5px}
   .diary{white-space:pre-wrap;font-size:15px;line-height:1.6}
   .modal .sec{padding:15px;border-top:1px solid var(--line)}
-  .modal .sec h3{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+  .modal .sec h3{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
     color:var(--muted);font-weight:400;margin:0 0 8px}
   .modal .sec.remsec{border-left:3px solid var(--start)}
   .actions{display:flex;gap:10px;padding:15px;border-top:1px solid var(--line);flex-wrap:wrap}
@@ -289,13 +294,12 @@
   /* ---------- zwei Angaben übereinander in einer Zelle ---------- */
   table.flights td .a{display:block}
   table.flights td .b{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
-  table.flights td.mid{text-align:center}
   table.flights td.lang{max-width:170px;white-space:normal}
   table.flights td.gear{max-width:150px}
   table.flights td.gear .a,table.flights td.gear .b{overflow:hidden;text-overflow:ellipsis;
     white-space:nowrap}
   .pfeil{color:var(--muted);opacity:.6}
-  .klass{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;font-weight:600;
+  .klass{font-family:var(--mono);font-size:10px;letter-spacing:.06em;font-weight:600;
     border:1px solid var(--line);border-radius:2px;padding:1px 4px;color:var(--chart);
     vertical-align:2px;white-space:nowrap}
   .klasspick{width:auto;min-width:88px;font-size:13px;padding:3px 6px}
@@ -304,7 +308,7 @@
   .ascbox .ico svg{width:20px;height:20px;display:block}
   .ascbox .small .a,.ascbox .small .b{font-size:11.5px;line-height:1.35}
   .ascbox .small .a{color:var(--ink)}
-  .stackbtn{display:inline-flex;flex-direction:column;gap:3px;align-items:center}
+  .stackbtn{display:inline-flex;gap:6px;align-items:center}
   td.stackcell{padding:5px 7px}
   td.stackcell>input,td.stackcell>select{display:block}
   td.stackcell>input+input,td.stackcell>select+select,td.stackcell>*+*{margin-top:4px}
@@ -317,14 +321,18 @@
   table.flights .c-asc{width:136px}
   table.flights select{text-overflow:ellipsis}
   td.mark{text-align:center;padding:6px 5px;width:1%}
-  .markbtn{width:22px;height:22px;border-radius:50%;border:1px dashed var(--line);background:none;
-    cursor:pointer;color:var(--muted);font-family:var(--mono);font-size:13px;line-height:1;padding:0}
+  /* Kommentar (Notizblatt) und Reminder (Glocke): blass und gestrichelt, solange
+     nichts drinsteht; kräftig und gefüllt, sobald etwas geschrieben ist. */
+  .markbtn{width:32px;height:32px;border-radius:8px;border:1px dashed var(--line);background:none;
+    cursor:pointer;color:var(--muted);padding:0;display:inline-flex;align-items:center;
+    justify-content:center;line-height:0}
+  .markbtn svg{width:17px;height:17px;display:block;opacity:.55}
   .markbtn:hover{border-style:solid;border-color:var(--ink);color:var(--ink);background:#EAEFF4}
+  .markbtn:hover svg,.markbtn.has svg{opacity:1}
   .markbtn.red{color:var(--start)}
   .markbtn.red:hover{border-color:var(--start);color:var(--start);background:#FCEEF3}
-  .markbtn.has{border-style:solid;border-color:currentColor;background:#EAEFF4;font-size:11px}
-  .markbtn.red.has{background:#FCEEF3}
-  tr.editing td{background:#FFFCEF}
+  .markbtn.has{border-style:solid;border-color:#B9C6D3;background:#EAEFF4;color:var(--ink)}
+  .markbtn.red.has{border-color:#EBB3C8;background:#FCEEF3;color:var(--start)}
 
   /* ---------- Tagebuch ---------- */
   .entry{padding:16px 17px;border-bottom:1px solid var(--line)}
@@ -337,7 +345,7 @@
   .entryhead .open{margin-left:auto}
   .entry .blk{margin-top:11px;padding-left:12px;border-left:2px solid var(--line)}
   .entry .blk.remblk{border-left-color:var(--start)}
-  .entry .blk h4{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+  .entry .blk h4{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
     color:var(--muted);font-weight:400;margin:0 0 4px}
   .entry .blk.remblk h4{color:var(--start)}
   .entry .blk .txt{white-space:pre-wrap;font-size:15px;line-height:1.6}
@@ -402,7 +410,7 @@
   .placepanel .x{position:absolute;top:6px;right:8px;background:none;border:none;cursor:pointer;
     color:var(--muted);font-family:var(--mono);font-size:17px;line-height:1;padding:2px 5px;border-radius:2px}
   .placepanel .x:hover{color:var(--ink);background:#EAEFF4}
-  .placepanel .meta{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  .placepanel .meta{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;
     color:var(--muted);margin:0}
   .placepanel .infotxt{white-space:pre-wrap;font-size:14px;line-height:1.55;margin:10px 0 0}
   /* Lange Adressen brechen erst um, wenn sie sonst nicht passen. */
@@ -475,7 +483,7 @@
   .vorschlag li{display:flex;align-items:center;gap:9px;padding:7px 12px;cursor:pointer;
     font-size:14px;line-height:1.3}
   .vorschlag li.an, .vorschlag li:hover{background:#FCEEF3}
-  .vorschlag li .wo{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.06em;
+  .vorschlag li .wo{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.06em;
     text-transform:uppercase;color:var(--muted);margin-top:2px}
   .vorschlag li mark{background:none;color:var(--start);font-weight:650}
   .vorschlag li.leer{cursor:default;color:var(--muted);font-size:13px}
@@ -494,6 +502,16 @@
     padding:5px 11px}
   .armknopf:hover{background:#F2F5F8}
   .armknopf.an{background:var(--start);color:#fff}
+  .armknopf .armzeichen{display:none}
+  @media(max-width:640px){
+    .armknopf{width:46px;height:46px;border-radius:50%;padding:0;display:flex;
+      align-items:center;justify-content:center;background:var(--start);color:#fff;
+      border-color:rgba(255,255,255,.9);box-shadow:0 2px 8px rgba(21,32,43,.25)}
+    .armknopf:hover{background:var(--start)}
+    .armknopf.an{background:var(--ink)}
+    .armknopf .armtext{display:none}
+    .armknopf .armzeichen{display:block;font-size:27px;font-weight:400;line-height:1;margin-top:-2px}
+  }
   /* Genug Platz: alles in einer Zeile, nichts bricht um. */
   .fbarkopf{display:none}
   @container karte (min-width:1070px){
@@ -596,6 +614,9 @@
   .flugmodal .ffrem{border-left:3px solid var(--start)}
   .flugmodal .actions{position:sticky;bottom:0;background:var(--panel)}
   .flugmodal .ffhinweis{margin:2px 0 0}
+  .dauer{display:flex;align-items:center;gap:6px}
+  .dauer input{min-width:0;flex:1 1 0}
+  .dauer .dz{font-size:12.5px;color:var(--muted);flex:none}
 
   /* ══════════ HANDY ══════════ */
   @media(max-width:640px){
@@ -637,7 +658,7 @@
     .readout > div:nth-child(3n){border-right:none}
     .readout > div:nth-child(-n+3){border-bottom:1px solid var(--line)}
     .readout .lbl,.readout .val{padding:0;border:none}
-    .readout .lbl{font-size:9.5px;letter-spacing:.07em;margin-bottom:4px}
+    .readout .lbl{font-size:10.5px;letter-spacing:.05em;margin-bottom:4px}
     .readout .val{font-size:20px}
     .readout .val small{font-size:10.5px;margin-left:2px}
     .readout.kompakt > div:nth-child(1),.readout.kompakt > div:nth-child(5),
@@ -1086,8 +1107,6 @@ const F = { typen:[...ALLETYPEN], min:'', max:'', log:'alle', dirs:[] };
 
 const pad = n => String(n).padStart(2,'0');
 const fmt = m => { const v = +m || 0; return Math.floor(v/60) + ':' + pad(v%60); };
-const t2m = v => { if(!v) return 0; const [h,m] = v.split(':'); return (+h||0)*60 + (+m||0); };
-const m2t = m => pad(Math.floor(m/60)) + ':' + pad(m%60);
 const esc = s => String(s??'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* Alle Angaben eines Flugs dürfen leer sein — darum überall auf Leerwerte gefasst sein. */
 const deDate = iso => { if(!iso) return ''; const [y,m,d] = iso.split('-'); return d+'.'+m+'.'+y; };
@@ -1870,13 +1889,21 @@ function addAlleZeigenKnopf(){
 
 /* „Ort hinzufügen“ oben rechts in der Karte. Während ein Ort gesetzt wird,
    heißt der Knopf „Abbrechen“ und ist rot. */
+/* Der Knopf „Ort hinzufügen“: am PC mit Text, am Handy ein runder Knopf mit +
+   (beim Setzen ein ×), damit er weniger von der Karte verdeckt. */
+function armBeschriftung(b, an){
+  b.innerHTML = `<span class="armzeichen" aria-hidden="true">${an ? '×' : '+'}</span>`
+    + `<span class="armtext">${an ? 'Abbrechen' : 'Ort hinzufügen'}</span>`;
+  b.title = an ? 'Abbrechen' : 'Ort hinzufügen';
+  b.setAttribute('aria-label', b.title);
+}
 function addOrtKnopf(){
   const Knopf = L.Control.extend({
     options: {position:'topright'},
     onAdd(){
       const b = L.DomUtil.create('button', 'armknopf');
       b.type = 'button'; b.id = 'armbtn';
-      b.textContent = 'Ort hinzufügen';
+      armBeschriftung(b, false);
       L.DomEvent.disableClickPropagation(b);
       L.DomEvent.on(b, 'click', () => toggleArm());
       return b;
@@ -2023,6 +2050,10 @@ function schalteGelaende(modus){
     gelLayer[modus].addTo(map);
   } else if (gelLayer[modus]) map.removeLayer(gelLayer[modus]);
   zeichneGelLegende();
+  /* Am Handy gibt es kein Darüberfahren mit der Maus — darum sagt eine kurze
+     Meldung, was der Knopf gerade getan hat. */
+  toast(GELNAME[modus] + (gelAn[modus] ? ' eingeblendet' : ' ausgeblendet')
+    + (gelAn[modus] && map.getZoom() < GEL_MINZOOM ? ' — näher heranzoomen, um sie zu sehen.' : '.'));
 }
 
 /* Kleine Windrose in den Farben der Ausrichtung, als Legende. Nur N, O, S und W
@@ -2518,7 +2549,7 @@ function armUm(){
   if (editId) endEditPlace();          /* ein offenes Bearbeiten zuerst schließen */
   armed = !armed;
   if (armed && imVollbild()) verlasseVollbild();   /* das Formular steht neben der Karte */
-  document.getElementById('armbtn').textContent = armed ? 'Abbrechen' : 'Ort hinzufügen';
+  armBeschriftung(document.getElementById('armbtn'), armed);
   document.getElementById('armbtn').classList.toggle('an', armed);
   setzeHint(armed ? 'Klick jetzt in die Karte auf den Start- oder Landeplatz — '
                   + 'oder trag rechts die Koordinaten ein.' : '');
@@ -2692,7 +2723,7 @@ window.editPlace = id => {
 
 function oeffneOrt(id){
   const p = S.places.find(x=>x.id===id); if (!p) return;
-  if (armed){ armed = false; document.getElementById('armbtn').textContent = 'Ort hinzufügen';
+  if (armed){ armed = false; armBeschriftung(document.getElementById('armbtn'), false);
     document.getElementById('armbtn').classList.remove('an'); }
   if (imVollbild()) verlasseVollbild();   /* das Formular steht neben der Karte */
   closePlaceInfo();
@@ -3106,6 +3137,9 @@ function gearCell(f){
 }
 
 /* ---------- Kommentar und Reminder ---------- */
+const ICON_NOTIZ = SVG('<path d="M6.5 3.5h8l3.5 3.5v13.5h-11.5z"></path><path d="M14.5 3.5V7H18M9 11h6M9 14.5h6M9 18h4"></path>');
+const ICON_REMINDER = SVG('<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4Z"></path><path d="M10 21a2.1 2.1 0 0 0 4 0"></path>');
+const ICON_PAPIERKORB = SVG('<path d="M4.5 6.5h15M9.5 6.5V4.5h5v2M6.5 6.5l1 14h9l1-14M10 10.5v6.5M14 10.5v6.5"></path>');
 function markBtn(id, field, val){
   const rot = field === 'reminder';
   const wort = rot ? 'Reminder' : 'Kommentar';
@@ -3113,14 +3147,14 @@ function markBtn(id, field, val){
   const kurz = da ? val.trim().replace(/\s+/g,' ').slice(0,90) : '';
   return `<button class="markbtn${rot?' red':''}${da?' has':''}"
     title="${da ? esc(wort + ': ' + kurz) : wort + ' schreiben'}"
-    aria-label="${wort}" onclick="event.stopPropagation();openText('${id}','${field}')"
-    >${da ? '●' : '+'}</button>`;
+    aria-label="${wort}${da ? '' : ' schreiben'}" onclick="event.stopPropagation();openText('${id}','${field}')"
+    >${rot ? ICON_REMINDER : ICON_NOTIZ}</button>`;
 }
 const noteCell = (id, f) => `<td class="mark"><span class="stackbtn">`
   + markBtn(id, 'note', f.note) + markBtn(id, 'reminder', f.reminder) + '</span></td>';
 
 function refreshMark(tr, field, val){
-  const btn = tr.querySelector(`.markbtn[aria-label="${field==='note'?'Kommentar':'Reminder'}"]`);
+  const btn = tr.querySelector(`.markbtn[aria-label^="${field==='note'?'Kommentar':'Reminder'}"]`);
   if (btn) btn.outerHTML = markBtn(tr.dataset.id, field, val);
 }
 
@@ -3128,7 +3162,7 @@ function refreshMark(tr, field, val){
 function viewRow(f){
   return `<tr class="click" data-id="${f.id}" onclick="openDetail('${f.id}')" title="Flug ansehen">
     <td class="num">${stack(f.date ? deDate(f.date) : '', esc(f.time))}</td>
-    <td class="mid">${esc(KINDS[f.kind] || '')}</td>
+    <td>${esc(KINDS[f.kind] || '')}</td>
     ${routeCell(f)}
     ${flightCell(f)}
     ${ascCell(f)}
@@ -3230,6 +3264,8 @@ window.addEventListener('resize', flugHoehe);
 /* Liest eine Zeile so aus, wie sie in die Datenbank gehört. */
 function readRow(tr){
   const v = c => { const el = tr.querySelector('.'+c); return el ? el.value : ''; };
+  /* Dauer aus den Feldern Stunden und Minuten, in Minuten. */
+  const dauer = c => Math.max(0, Math.round((+v(c+'-h') || 0) * 60 + (+v(c+'-m') || 0)));
   const kind = v('c-kind') || KINDDEF;
   const am = HAS.asc ? v('c-asc') : '';
   /* Mit Auto oder Bahn gibt es keinen Aufstieg zu Fuß — dann bleiben Hm und Dauer leer. */
@@ -3240,9 +3276,9 @@ function readRow(tr){
     kind,
     start_place: v('c-start') || null,
     land_place:  kind === 'gh' ? null : (v('c-land') || null),
-    mins:    t2m(v('c-dur')),
+    mins:    dauer('c-dur'),
     asc_m:   mitFahrt ? 0 : (+v('c-ascm') || 0),
-    asc_min: mitFahrt ? 0 : t2m(v('c-asct')),
+    asc_min: mitFahrt ? 0 : dauer('c-asct'),
     glider:  v('c-glider')  || null,
     harness: v('c-harness') || null
   };
@@ -3282,6 +3318,17 @@ const ffBox = () => document.getElementById('ff-box');
 const ffWerte = () => JSON.stringify([readRow(ffBox()),
   document.getElementById('ff-note').value.trim(), document.getElementById('ff-rem').value.trim()]);
 
+/* Eine Dauer als zwei Zahlenfelder: Stunden und Minuten. Wer lieber nur Minuten
+   tippt (etwa 90), darf das — gerechnet wird Stunden × 60 + Minuten. */
+function dauerFelder(id, cls, mins){
+  const h = mins ? Math.floor(mins/60) : '', m = mins ? mins % 60 : '';
+  return `<span class="dauer">
+    <input type="number" id="${id}" class="${cls}-h" min="0" step="1" inputmode="numeric"
+      placeholder="0" value="${h}" aria-label="Stunden"><span class="dz">Std</span>
+    <input type="number" class="${cls}-m" min="0" step="1" inputmode="numeric"
+      placeholder="0" value="${m}" aria-label="Minuten"><span class="dz">Min</span></span>`;
+}
+
 function flugFormHTML(f){
   const gh = f.kind === 'gh';
   const am = ascMode(f);
@@ -3299,8 +3346,7 @@ function flugFormHTML(f){
     ${feld('ff-land', 'Landeplatz', `<select id="ff-land" class="c-land"${gh?' disabled':''}>${placeOpts('land', f.kind, f.land)}</select>`,
       'ff-land', gh)}
     <div class="pair">
-      ${feld('ff-dur', 'Flugdauer <span class="opt">Std:Min</span>',
-        `<input type="time" id="ff-dur" class="c-dur" value="${f.mins?m2t(f.mins):''}">`)}
+      ${feld('ff-dur', 'Flugdauer', dauerFelder('ff-dur', 'c-dur', f.mins))}
       ${HAS.dist ? feld('ff-dist', 'Strecke <span class="opt">km</span>',
         `<input type="text" inputmode="decimal" id="ff-dist" class="c-dist" value="${f.dist ? nk(f.dist) : ''}" placeholder="z. B. 12,5">`) : '<div></div>'}
     </div>
@@ -3308,8 +3354,7 @@ function flugFormHTML(f){
     <div class="pair zufuss"${zuFuss?'':' hidden'}>
       ${feld('ff-ascm', 'Höhenmeter <span class="opt">zu Fuß</span>',
         `<input type="number" id="ff-ascm" class="c-ascm" min="0" step="10" inputmode="numeric" value="${f.ascM||''}">`)}
-      ${feld('ff-asct', 'Aufstiegsdauer <span class="opt">Std:Min</span>',
-        `<input type="time" id="ff-asct" class="c-asct" value="${f.ascMin?m2t(f.ascMin):''}">`)}
+      ${feld('ff-asct', 'Aufstiegsdauer', dauerFelder('ff-asct', 'c-asct', f.ascMin))}
     </div>
     ${feld('ff-glider', 'Schirm', `<select id="ff-glider" class="c-glider">${gearOpts('glider', f.glider, '— kein Schirm —')}</select>`)}
     ${feld('ff-harness', 'Gurtzeug', `<select id="ff-harness" class="c-harness">${gearOpts('harness', f.harness, '— kein Gurtzeug —')}</select>`)}
@@ -3557,7 +3602,8 @@ function renderAll(){
             onchange="setKlasse('${g.id}', this.value)">${klasseOpts(g.gclass)}</select></td>` : ''}
           <td class="num">${used.length}</td>
           <td class="num"><b>${fmt(used.reduce((t,f)=>t+(f.mins||0),0))}</b></td>
-          <td style="text-align:right"><button class="del" title="Löschen" onclick="delGear('${g.id}')">×</button></td>
+          <td class="delzelle"><button class="del" title="${esc(g.name)} löschen"
+            aria-label="${esc(g.name)} löschen" onclick="delGear('${g.id}')">${ICON_PAPIERKORB}</button></td>
         </tr>`;}).join('')}</table>`
       : '<div class="empty">Noch nichts angelegt.</div>';
   };
@@ -3678,7 +3724,7 @@ function renderStats(){
     return Object.entries(m).sort((a,b) => b[1].n - a[1].n || b[1].min - a[1].min);
   };
   const block = (title, rows) => rows.length ? `
-    <h3 style="font-family:var(--mono);font-size:10px;letter-spacing:.13em;text-transform:uppercase;
+    <h3 style="font-family:var(--mono);font-size:11px;letter-spacing:.13em;text-transform:uppercase;
       color:var(--muted);margin:0 0 7px;font-weight:400">${title}</h3>
     <table style="margin-bottom:20px">${rows.map(([k,v])=>`<tr><td>${esc(k)}</td>
       <td class="num" style="text-align:right;color:var(--muted)">${v.n}×</td>

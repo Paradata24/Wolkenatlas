@@ -233,7 +233,7 @@ kleiner und grau die zweite):
 | Spalte | oben | darunter |
 | --- | --- | --- |
 | Datum | Datum | Startzeit |
-| Art | Art des Flugs, mittig | — |
+| Art | Art des Flugs | — |
 | Strecke | Startplatz | Landeplatz, mit `↳` davor |
 | Flug | Flugdauer | Flugstrecke in km |
 | Aufstieg | Symbol: zu Fuß, Auto oder Bahn | bei „zu Fuß“ Höhenmeter und Dauer |
@@ -273,8 +273,12 @@ Oben rechts über den Flügen sitzt der Knopf **„+ Flug eintragen“**. Er öf
 ganzen Bildschirm, *Speichern* bleibt dabei immer unten zu sehen. Die Felder:
 
 Datum (vorausgefüllt mit heute) und Startzeit · Art · Startplatz · Landeplatz ·
-Flugdauer (Std:Min) und Strecke in km · Aufstieg · bei „zu Fuß“ Höhenmeter und
+Flugdauer und Strecke in km · Aufstieg · bei „zu Fuß“ Höhenmeter und
 Aufstiegsdauer · Schirm · Gurtzeug · **Kommentar** · **Reminder** (mit rosa Rand).
+
+**Flugdauer und Aufstiegsdauer** werden in zwei Zahlenfelder getippt: **Std** und **Min**
+(früher war es ein Uhrzeit-Feld, das je nach Handy „12:34 AM“ zeigte). Wer lieber nur
+Minuten tippt, schreibt sie ins Feld *Min* — 90 Minuten werden zu 1:30 h.
 
 Bei **Groundhandling** heißt das Ortsfeld „Ort“ und der Landeplatz fällt weg. Bei Auto
 oder Bahn verschwinden Höhenmeter und Aufstiegsdauer. Kein Feld ist Pflicht. Ein ganz
@@ -292,10 +296,11 @@ Früher war die Tabelle selbst das Eingabeformular (das Plus legte eine leere Ze
 *Bearbeiten* machte alle Zellen zu Eingabefeldern). Das gibt es seit Dezember 2026 nicht
 mehr, weil es am Handy kaum zu bedienen war.
 
-In der Spalte **Notiz** der Tabelle ganz rechts stehen zwei runde Knöpfe übereinander: oben der
-**Kommentar** (in der Datenbank die Spalte `note`), darunter der **rote** für den Reminder.
-Ein Kreis mit `+` heißt leer, ein Punkt heißt: da steht schon etwas drin. Ein Klick darauf
-öffnet ein kleines Textfenster; der Text wird sofort gespeichert.
+In der Spalte **Notiz** der Tabelle ganz rechts stehen zwei kleine Knöpfe nebeneinander:
+das **Notizblatt** für den Kommentar (in der Datenbank die Spalte `note`) und die rosa
+**Glocke** für den Reminder. Blass mit gestricheltem Rand heißt leer, kräftig und gefüllt
+heißt: da steht schon etwas drin. Fährt man mit der Maus darüber, steht der Anfang des
+Textes da. Ein Klick darauf öffnet ein kleines Textfenster; der Text wird sofort gespeichert.
 
 Der Reiter **Reminder** ist das Tagebuch: dort stehen alle Kommentare und Reminder
 untereinander, jeweils mit Datum, Uhrzeit und Strecke darüber, neueste zuerst.
@@ -540,7 +545,8 @@ gilt — etwa „W · neu“. Ein Ort aus der Suchliste klappt die Leiste wieder
 Karte frei ist.
 
 **Ort hinzufügen** sitzt als Knopf **oben rechts in der Karte**. Solange ein Ort gesetzt
-wird, ist er rot und heißt *Abbrechen*. Im Vollbild beendet er das Vollbild, weil das
+wird, ist er rot und heißt *Abbrechen*. Am Handy ist er ein **runder rosa Knopf mit +**
+(beim Setzen ein dunkler mit ×), damit er weniger Karte verdeckt. Im Vollbild beendet er das Vollbild, weil das
 Formular neben der Karte steht.
 
 Die **Legende unter der Karte** erklärt nur die Farben; gefiltert wird in der Leiste.
@@ -569,7 +575,10 @@ Ausrichtung, darunter der **Hang mit Winkel** für die Neigung. Ein Klick schalt
 Schicht ein — der Knopf wird rosa, und **ganz oben in der Karte**, rechts neben den
 Zoomknöpfen, erscheint nur ihre Legende, ganz klein, ohne Überschrift und ohne Kasten direkt
 auf der Karte (ein weißer Rand um die Schrift hält sie lesbar) (die Windrose ist nur mit N, O, S und W beschriftet). Ein zweiter
-Klick auf denselben Knopf schaltet die Schicht wieder aus.
+Klick auf denselben Knopf schaltet die Schicht wieder aus. Weil es am Handy kein
+Darüberfahren mit der Maus gibt, sagt nach jedem Klick eine kurze Meldung unten, was
+passiert ist („Hangneigung eingeblendet.“) — ist die Karte zu weit weg, mit dem Hinweis,
+näher heranzuzoomen.
 **Beide Schichten können gleichzeitig an sein**; dann stehen die beiden Legenden
 nebeneinander, und die Ausrichtung scheint unter der Neigung durch. Beim Öffnen der Seite
 ist beides aus.
@@ -710,7 +719,7 @@ Zu jedem Teil steht daneben, bei wie vielen Flügen es dabei war und wie viel Fl
 zusammenkommt. Die Klasse eines Schirms lässt sich in der Liste jederzeit umstellen und
 wird sofort gespeichert.
 
-Löschen geht mit dem × — nur, wenn kein Flug mehr dieses Teil verwendet, und immer mit
+Löschen geht mit dem **Papierkorb** am Zeilenende (mit etwas Abstand zum Rest) — nur, wenn kein Flug mehr dieses Teil verwendet, und immer mit
 Rückfrage. Weil Flüge den **Namen** speichern (siehe „Datenbank“), gibt es kein Umbenennen:
 ein umbenanntes Teil wäre für die alten Flüge ein anderes.
 
@@ -750,6 +759,13 @@ sie zeigt weiter das laufende Jahr und die Gesamtsumme.
 
 Groundhandling zählt wie überall nicht als Flugzeit: Es steht nicht im Säulenbild und nicht
 im Satz darunter, in der Auswertung erscheint es aber als eigene Art des Flugs.
+
+## Schrift und Farben
+
+Die kleinen Beschriftungen in Großbuchstaben (über Feldern, Spalten und Kennzahlen) sind
+11 Pixel groß, das Grau für Nebensachen ist `#55667A`. Beides wurde im Dezember 2026 etwas
+größer bzw. dunkler, damit es auch draußen in der Sonne lesbar bleibt. Die winzigen
+Legenden direkt auf der Karte sind davon ausgenommen.
 
 ## Festgelegte Regeln
 
