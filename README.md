@@ -33,7 +33,7 @@ Darum gilt im Chat:
 | Reiter | wofür |
 | --- | --- |
 | **Flüge** | Kennzahlen oben, darunter alle Flüge (am PC als Tabelle, am Handy als Kärtchen); „Flug eintragen“ öffnet das Formular |
-| **Orte** | Karte mit allen Start-, Lande- und Übungsplätzen und Alpin-Orten, mit Filter und Geländefarben |
+| **Orte** | Karte mit allen Start-, Lande- und Übungsplätzen, Alpin-Orten und Family Spots, mit Filter und Geländefarben |
 | **S.o.S.** | Stay or Start: Ampel-Check für Hike & Fly, liegt nur im Handy und geht auch ohne Netz |
 | **Reminder** | alle Kommentare und Reminder zu den Flügen, wie ein Tagebuch |
 | **Ausrüstung** | Schirme (mit Klasse) und Gurtzeuge, mit Anzahl Flüge und Flugzeit |
@@ -77,13 +77,13 @@ sodass jedes Konto nur eigene Zeilen sieht.
 
 **`places`** — Start- und Landeplätze
 `id, user_id, name, type, lat, lng, dirs, elev, info, created_at`
-`type`: `start` | `land` | `ground` (Übungsgelände) | `alpin` (Touren, Kletterei, Klettersteige)
+`type`: `start` | `land` | `ground` (Übungsgelände) | `alpin` (Touren, Kletterei, Klettersteige) | `family` (Family Spot: Ausflugsziel mit der Familie)
 Frühere Versionen kannten zusätzlich `both` („Start und Landung“) und `exp` („Startplatz
 (experimentell)“). Beide Arten gibt es nicht mehr — siehe „Von ‚Start und Landung‘ zu zwei
 Punkten“ und „Experimentelle Startplätze“.
 `dirs`: mögliche Startrichtungen als Text, durch Komma getrennt — zum Beispiel `N,NO,SO`.
 Erlaubt sind die acht Richtungen `N`, `NO`, `O`, `SO`, `S`, `SW`, `W`, `NW`. Gibt es bei
-`start`; bei `land`, `ground` und `alpin` wird das Feld geleert.
+`start`; bei `land`, `ground`, `alpin` und `family` wird das Feld geleert.
 `elev`: Höhe über dem Meer in ganzen Metern. Wird nicht von Hand eingetragen, sondern
 aus `lat` und `lng` berechnet und beim Speichern mitgeschrieben (siehe „Höhe über dem Meer“).
 `info`: freier Text zum Ort — Zufahrt, Gebühren, Besonderheiten und so viele Links, wie du
@@ -171,15 +171,19 @@ alter table flights add constraint flights_kind_check
 
 Ohne diese Meldung ist nichts zu tun.
 
-**Art „Alpin“ bei Orten:** Die Datenbank lässt für `places.type` nur eine feste Liste von
-Werten zu. Damit Alpin-Orte gespeichert werden können, muss `alpin` darin stehen —
-einmalig im **SQL Editor**:
+**Arten „Alpin“ und „Family Spot“ bei Orten:** Die Datenbank lässt für `places.type` nur
+eine feste Liste von Werten zu. Damit Alpin-Orte und Family Spots gespeichert werden können,
+müssen `alpin` und `family` darin stehen — einmalig im **SQL Editor** (löscht keine Daten,
+es ergänzt nur die Liste der erlaubten Arten):
 
 ```sql
 alter table places drop constraint if exists places_type_check;
 alter table places add constraint places_type_check
-  check (type in ('start','land','both','ground','alpin'));
+  check (type in ('start','land','both','ground','alpin','family'));
 ```
+
+Fehlt `family` noch, sagt das Flugbuch beim Speichern eines Family Spots, dass die Datenbank
+die Art noch nicht kennt — gespeichert wird dann nichts, alles andere läuft normal.
 
 Falls das mit einer Fehlermeldung abbricht, steht vermutlich noch ein alter
 „experimenteller“ Startplatz (`exp`) in der Datenbank. Dann die App einmal öffnen — sie
@@ -334,12 +338,27 @@ Knöpfen + und −. Kacheln gibt es bis Zoomstufe 17; eine Stufe näher geht tro
 wird die letzte Kachel vergrössert. Das ist etwas unschärfer, hilft aber beim genauen
 Setzen eines Punktes.
 
-**Der Ausschnitt bleibt, wo du ihn hingeschoben hast.** Beim ersten Öffnen zoomt die Karte
-einmal so, dass *alle* Orte hineinpassen — danach ändert ihn nur noch, wer es selbst
-verlangt:
+**Die Karte füllt den Bildschirm nach unten aus.** Am PC reicht sie bis knapp über die
+Legende, am Handy bis an die Reiter-Leiste; die Legende steht am Handy darunter und ist mit
+einem kleinen Wisch nach oben zu sehen. Die Höhe wird bei jedem Öffnen, beim Drehen des
+Handys, beim Auf- und Zuklappen des Filters und bei der rosa Hinweiszeile neu gerechnet.
+
+Am Handy fehlen die Knöpfe **+ und −**: Gezoomt wird dort mit zwei Fingern. Der
+Quellenhinweis unten rechts ist am Handy kleiner.
+
+**Wo die Karte beim Öffnen steht:**
+
+- **Hast du sie schon einmal verschoben oder gezoomt, steht sie wieder genau dort** — auch
+  nach dem Neuladen oder am nächsten Tag. Gemerkt wird das im Browser, also je Gerät.
+- **Sonst zeigt sie dein Heimatgebiet:** die Gegend, in der die meisten Orte und Flüge
+  liegen — alle Orte im Umkreis von **20 km** um den dichtesten Punkt (Orte mit vielen Flügen
+  zählen mehr). Einzelne weit entfernte Orte, etwa aus dem Urlaub, ziehen die Karte dadurch
+  nicht mehr weit hinaus.
+
+Danach ändert den Ausschnitt nur noch, wer es selbst verlangt:
 
 - der **Knopf mit der Kartennadel** (unten rechts, unter Zoom und Vollbild) holt alle gerade
-  sichtbaren Orte ins Bild.
+  sichtbaren Orte ins Bild — auch die weit entfernten.
 
 **Filtern und Suchen verändern den Ausschnitt nicht.** Es verschwinden nur die Punkte, die
 nicht mehr passen; Zoom und Mitte bleiben stehen. Liegen die Treffer außerhalb des Bildes,
@@ -347,14 +366,21 @@ holt sie der Knopf mit der Kartennadel herbei.
 
 ### Die Art des Orts
 
-Ein Ort ist **Startplatz**, **Landeplatz**, **Übungsgelände** (fürs Groundhandling) oder
-**Alpin**. Mehr Arten gibt es nicht.
+Ein Ort ist **Startplatz**, **Landeplatz**, **Übungsgelände** (fürs Groundhandling),
+**Alpin** oder **Family Spot**. Mehr Arten gibt es nicht.
 
 **Alpin** ist für Orte ohne Fliegen — Hochtouren, Kletterei, Klettersteige. Ein Alpin-Ort
 steht in der Karte als blitzblauer HMS-Karabiner statt als Punkt, ist immer blitzblau (nie
 orange oder gestrichelt für „noch kein Flug“), hat keine Startrichtungen und erscheint bei
 keinem Flug in der Auswahl von Start- oder Landeplatz — auch nicht beim Groundhandling.
 Im Filter über der Karte lässt er sich mit „Alpin“ ein- und ausblenden.
+
+**Family Spot** ist ein Ausflugsziel mit der Familie — Badesee, Spielplatz, Hütte und
+Ähnliches. Er verhält sich wie ein Alpin-Ort, nur mit eigenem Zeichen: ein **violettes Herz**
+statt eines Punkts, immer violett (nie orange oder gestrichelt), keine Startrichtungen, und
+bei keinem Flug in der Auswahl — auch nicht beim Groundhandling. Im Filter heißt der Knopf
+„Family“. Damit er gespeichert werden kann, muss die Datenbank die Art kennen (SQL siehe
+„Später dazugekommene Felder“).
 
 Wer an einem Platz startet *und* landet, legt dafür **zwei Punkte** an — einen Startplatz
 oben und einen Landeplatz unten. Das ist genauer als ein gemeinsamer Punkt: In der Karte
@@ -405,6 +431,7 @@ Die Farbe sagt, ob an dem Ort schon ein Flug im Flugbuch steht:
 | **Blau** | Landeplatz mit Eintrag |
 | **Grün** | Übungsgelände mit Eintrag |
 | **Blitzblau, Karabiner** | Alpin-Ort — immer gleich, weil dort nicht geflogen wird |
+| **Violett, Herz** | Family Spot — immer gleich, weil dort nicht geflogen wird |
 
 Ein orangener Punkt wird also von selbst rot (beziehungsweise grün), ein hellgrüner
 Landeplatz von selbst blau, sobald der erste Flug an diesem Ort eingetragen ist. Unter der Karte steht die Legende dazu — sie ist
@@ -511,12 +538,12 @@ Von links nach rechts:
   **W**: Dann bleiben nur die **Startplätze** stehen, an denen bei West gestartet werden
   kann. Mehrere Richtungen heißen „oder“: **SW und W** zeigt jeden Platz, der bei mindestens
   einer der beiden geht. Nochmal antippen nimmt eine Richtung wieder weg. Landeplätze,
-  Übungsgelände und Alpin-Orte haben keine Startrichtung und fallen heraus, sobald hier etwas gewählt ist.
+  Übungsgelände, Alpin-Orte und Family Spots haben keine Startrichtung und fallen heraus, sobald hier etwas gewählt ist.
 - **Neu oder geflogen** — *Alle* · *Neue* (noch kein Flug im Flugbuch) · *Geflogen* (schon
   mindestens ein Flug dort). *W* + *Neue* heißt also: „neue Startplätze, die bei Westwind
   gehen“.
-- **Zeigen** — *Start*, *Landung*, *Übung*, *Alpin*: welche Arten von Orten zu sehen sind.
-  Anfangs sind alle vier an; ein Klick blendet eine Art aus, ein zweiter wieder ein.
+- **Zeigen** — *Start*, *Landung*, *Übung*, *Alpin*, *Family*: welche Arten von Orten zu sehen sind.
+  Anfangs sind alle fünf an; ein Klick blendet eine Art aus, ein zweiter wieder ein.
 - **Ort suchen** — schon beim ersten Buchstaben klappt unter dem Feld eine **Liste mit
   passenden Orten** auf, wie man es von vielen Webseiten kennt. Bei „S“ stehen oben die Orte,
   deren Name mit S beginnt, danach die, bei denen ein späteres Wort mit S beginnt („Monte
