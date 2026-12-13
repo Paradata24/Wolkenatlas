@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wolkenatlas</title>
 <meta name="description" content="Persönliches Flugbuch für Gleitschirmflüge — Flüge, Orte, Ausrüstung, Statistik.">
 <!-- Web-App „Wolkenatlas“ (Nov. 2026, nach dem Vorbild von SISOSIG): Wer die
@@ -22,9 +22,9 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
   :root{
-    --paper:#F6F8FA; --panel:#FFFFFF; --ink:#15202B; --muted:#67788A; --line:#DCE3EA;
+    --paper:#F6F8FA; --panel:#FFFFFF; --ink:#15202B; --muted:#55667A; --line:#DCE3EA;
     --chart:#2E5A88; --start:#C0326B; --contour:#A8813F; --ground:#3F7D62;
-    --noflight:#E07A1F; --landneu:#8BC34A; --alpin:#0096FF; --r:3px;
+    --alpin:#0096FF; --family:#8E44D8; --r:3px;
     --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
     --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   }
@@ -78,7 +78,7 @@
   /* `border-right:none`: Der Strich zwischen den Feldern gehört an den Rand des
      Feldes. Ohne das hier bekommt ihn auch die Beschriftung und es steht ein
      kurzer Strich mitten im Feld. */
-  .readout .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.13em;
+  .readout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.13em;
     text-transform:uppercase;color:var(--muted);margin-bottom:3px;border-right:none}
   /* Die sechs Beschriftungen sind verschieden lang und brechen bei schmalen
      Fenstern um. Die Zahl sitzt darum immer unten im Feld — so stehen die Zahlen
@@ -95,26 +95,41 @@
   @media(max-width:820px){.cols,.cols.even{grid-template-columns:1fr}}
 
   .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
-  .card h2{font-size:11px;font-family:var(--mono);letter-spacing:.13em;text-transform:uppercase;
+  .card h2{font-size:12px;font-family:var(--mono);letter-spacing:.13em;text-transform:uppercase;
     color:var(--muted);margin:0;padding:12px 15px;border-bottom:1px solid var(--line);
     display:flex;align-items:center;gap:10px}
   .card .body{padding:15px}
 
-  #mapwrap{position:relative}
+  /* `isolation`: Die Knöpfe der Karte bleiben in ihrem Kasten und schieben
+     sich beim Blättern nicht über die Reiter-Leiste unten am Handy. */
+  #mapwrap{position:relative;isolation:isolate}
   /* Die Karte wird im Browser entfärbt. Der Filter liegt nur auf den
      Kartenbildern — die Ortspunkte darüber behalten ihre Farbe. */
   .kartegrau{filter:grayscale(1) contrast(1.05)}
   #map{height:520px;width:100%;background:#E4EAF0}
   @media(max-width:820px){#map{height:max(420px, 65vh)}}
+  /* Im Reiter „Orte“ rechnet das Skript die Höhe aus (--kh): Die Karte reicht
+     bis an den unteren Rand des Bildschirms — am PC bis über die Legende, am
+     Handy bis über die Reiter-Leiste. Die Werte dahinter gelten nur, bis gerechnet ist. */
+  #v-orte #map{height:var(--kh, max(420px, 65vh))}
   .maphint{font-size:13px;color:var(--muted);padding:10px 15px;border-top:1px solid var(--line)}
   .maphint.armed{background:#FCEEF3;color:var(--start);font-weight:500}
   .leaflet-container{font-family:var(--sans)}
   /* Ein Klick auf einen Ortspunkt öffnet sein Infofeld — darum die Zeigehand.
      Beim Anlegen und Verschieben bleibt das Fadenkreuz der Karte sichtbar. */
   #map path.leaflet-interactive{cursor:pointer}
-  #mapwrap.setzen #map path.leaflet-interactive{cursor:crosshair}
+  #mapwrap.setzen #map path.leaflet-interactive,#mapwrap.setzen .ortsym{cursor:crosshair}
+  /* Ortszeichen: mittig in einem unsichtbaren, größeren Kasten (Tippfläche). */
+  .ortsym{display:flex;align-items:center;justify-content:center}
+  .ortsym svg{display:block;flex:none}
+  @media(max-width:640px){.ortsym svg{transform:scale(1.22)}}
+  /* Mehrere nahe Orte, weit herausgezoomt: dunkler Kreis mit der Anzahl. */
+  .ortgruppe{display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .ortgruppe span{min-width:28px;height:28px;padding:0 6px;border-radius:99px;background:var(--ink);
+    color:#fff;font-family:var(--mono);font-size:13px;font-weight:700;display:flex;align-items:center;
+    justify-content:center;border:2px solid #fff;box-shadow:0 1px 6px rgba(21,32,43,.35)}
 
-  label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.11em;
+  label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.11em;
     text-transform:uppercase;color:var(--muted);margin:0 0 4px}
   label .opt{text-transform:none;letter-spacing:.02em;opacity:.7;font-style:italic}
   input,select,textarea{width:100%;font:inherit;font-size:14px;padding:7px 9px;color:var(--ink);
@@ -136,7 +151,7 @@
   .btn.wide{width:100%}
 
   table{width:100%;border-collapse:collapse;font-size:14px}
-  th{font-family:var(--mono);font-size:10px;letter-spacing:.11em;text-transform:uppercase;
+  th{font-family:var(--mono);font-size:11px;letter-spacing:.11em;text-transform:uppercase;
     color:var(--muted);text-align:left;font-weight:400;padding:0 10px 7px;
     border-bottom:1px solid var(--line);white-space:nowrap}
   td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -144,13 +159,18 @@
   td.num{font-family:var(--mono);white-space:nowrap}
   tr.click{cursor:pointer}
   tr.click:hover td{background:#F2F5F8}
-  .tag{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+  .tag{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
     padding:2px 6px;border-radius:2px;border:1px solid currentColor}
   .tag.s{color:var(--start)} .tag.l{color:var(--chart)}
   .tag.b{color:var(--contour)} .tag.g{color:var(--ground)}
-  .del{background:none;border:none;cursor:pointer;color:var(--muted);font-family:var(--mono);
-    font-size:15px;line-height:1;padding:2px 5px;border-radius:2px}
-  .del:hover{color:var(--start);background:#FCEEF3}
+  /* Löschen: ein Papierkorb, groß genug für den Finger und mit Abstand zum Rest
+     der Zeile. Vor dem Löschen kommt immer die Rückfrage. */
+  .del{background:none;border:1px solid transparent;cursor:pointer;color:var(--muted);
+    width:34px;height:34px;border-radius:8px;padding:0;display:inline-flex;
+    align-items:center;justify-content:center;line-height:0}
+  .del svg{width:17px;height:17px;display:block}
+  .del:hover{color:var(--start);background:#FCEEF3;border-color:#EBB3C8}
+  td.delzelle{text-align:right;padding-left:24px;width:1%;vertical-align:middle}
 
   .profile{display:flex;align-items:flex-end;gap:5px;height:132px;margin:6px 0 8px}
   .profile .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
@@ -159,16 +179,16 @@
   /* Die Zahl über der Säule: wie viele Flüge beziehungsweise wie viel Zeit.
      In leeren Monaten steht nichts, damit das Bild ruhig bleibt. */
   .profile .zahl{flex:none;height:14px;line-height:14px;text-align:center;white-space:nowrap;
-    font-family:var(--mono);font-size:9.5px;color:var(--muted)}
+    font-family:var(--mono);font-size:10.5px;color:var(--muted)}
   /* Der Umschalter in der Überschrift: Säulen zeigen Flüge oder Flugzeit. */
   .segs{margin-left:auto;display:inline-flex;border:1px solid var(--line);border-radius:99px;
     overflow:hidden;flex:none}
-  .seg{font:inherit;font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+  .seg{font:inherit;font-size:11px;letter-spacing:.08em;text-transform:uppercase;
     color:var(--muted);background:var(--panel);border:0;padding:4px 11px;cursor:pointer}
   .seg + .seg{border-left:1px solid var(--line)}
   .seg:hover{background:#EAEFF4;color:var(--ink)}
   .seg[aria-pressed="true"]{background:#FCEEF3;color:var(--ink);font-weight:600}
-  .months{display:flex;gap:5px;font-family:var(--mono);font-size:9px;color:var(--muted);text-align:center}
+  .months{display:flex;gap:5px;font-family:var(--mono);font-size:10px;color:var(--muted);text-align:center}
   .months span{flex:1}
 
   .empty{color:var(--muted);font-size:14px;padding:22px 15px;text-align:center;line-height:1.6}
@@ -181,7 +201,7 @@
   .sos-grid{display:grid;grid-template-columns:minmax(118px,1.5fr) repeat(3,minmax(54px,1fr));
     gap:4px 8px;align-items:center}
   .sos-corner{border-bottom:1px solid var(--line);height:100%}
-  .sos-spalte{font-family:var(--mono);font-size:10px;letter-spacing:.11em;text-transform:uppercase;
+  .sos-spalte{font-family:var(--mono);font-size:11px;letter-spacing:.11em;text-transform:uppercase;
     color:var(--muted);text-align:center;padding-bottom:7px;border-bottom:1px solid var(--line)}
   .sos-spalte.sos-wichtig{color:var(--ink);font-weight:700}
   .sos-name{font-size:14px;font-weight:600;line-height:1.25;padding:10px 0}
@@ -214,7 +234,7 @@
   .sos-bar .g{background:#2E9E4F}.sos-bar .y{background:#F2C200}.sos-bar .r{background:#E23B2E}
   .sos-bar div{min-width:0}
   .sos-reihe{display:grid;grid-template-columns:62px 1fr 56px;align-items:center;gap:11px}
-  .sos-reihe label{margin:0;font-family:var(--mono);font-size:10px;letter-spacing:.06em;
+  .sos-reihe label{margin:0;font-family:var(--mono);font-size:11px;letter-spacing:.06em;
     text-transform:uppercase}
   .sos-reihe label.y{color:#9A7A00}.sos-reihe label.r{color:#C0291B}
   .sos-reihe input[type=range]{width:100%;padding:0;background:none;border:none;cursor:pointer}
@@ -240,12 +260,12 @@
     font-family:var(--mono);font-size:18px;line-height:1;padding:2px 6px;border-radius:2px}
   .modal h2 .x:hover{color:var(--ink);background:#EAEFF4}
   .dl{display:grid;grid-template-columns:auto 1fr;gap:9px 18px;align-items:baseline;margin:0}
-  .dl dt{font-family:var(--mono);font-size:10px;letter-spacing:.11em;text-transform:uppercase;
+  .dl dt{font-family:var(--mono);font-size:11px;letter-spacing:.11em;text-transform:uppercase;
     color:var(--muted);white-space:nowrap}
   .dl dd{margin:0;font-size:14.5px}
   .diary{white-space:pre-wrap;font-size:15px;line-height:1.6}
   .modal .sec{padding:15px;border-top:1px solid var(--line)}
-  .modal .sec h3{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+  .modal .sec h3{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
     color:var(--muted);font-weight:400;margin:0 0 8px}
   .modal .sec.remsec{border-left:3px solid var(--start)}
   .actions{display:flex;gap:10px;padding:15px;border-top:1px solid var(--line);flex-wrap:wrap}
@@ -287,13 +307,12 @@
   /* ---------- zwei Angaben übereinander in einer Zelle ---------- */
   table.flights td .a{display:block}
   table.flights td .b{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
-  table.flights td.mid{text-align:center}
   table.flights td.lang{max-width:170px;white-space:normal}
   table.flights td.gear{max-width:150px}
   table.flights td.gear .a,table.flights td.gear .b{overflow:hidden;text-overflow:ellipsis;
     white-space:nowrap}
   .pfeil{color:var(--muted);opacity:.6}
-  .klass{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;font-weight:600;
+  .klass{font-family:var(--mono);font-size:10px;letter-spacing:.06em;font-weight:600;
     border:1px solid var(--line);border-radius:2px;padding:1px 4px;color:var(--chart);
     vertical-align:2px;white-space:nowrap}
   .klasspick{width:auto;min-width:88px;font-size:13px;padding:3px 6px}
@@ -302,7 +321,7 @@
   .ascbox .ico svg{width:20px;height:20px;display:block}
   .ascbox .small .a,.ascbox .small .b{font-size:11.5px;line-height:1.35}
   .ascbox .small .a{color:var(--ink)}
-  .stackbtn{display:inline-flex;flex-direction:column;gap:3px;align-items:center}
+  .stackbtn{display:inline-flex;gap:6px;align-items:center}
   td.stackcell{padding:5px 7px}
   td.stackcell>input,td.stackcell>select{display:block}
   td.stackcell>input+input,td.stackcell>select+select,td.stackcell>*+*{margin-top:4px}
@@ -315,16 +334,18 @@
   table.flights .c-asc{width:136px}
   table.flights select{text-overflow:ellipsis}
   td.mark{text-align:center;padding:6px 5px;width:1%}
-  .markbtn{width:22px;height:22px;border-radius:50%;border:1px dashed var(--line);background:none;
-    cursor:pointer;color:var(--muted);font-family:var(--mono);font-size:13px;line-height:1;padding:0}
+  /* Kommentar (Notizblatt) und Reminder (Glocke): blass und gestrichelt, solange
+     nichts drinsteht; kräftig und gefüllt, sobald etwas geschrieben ist. */
+  .markbtn{width:32px;height:32px;border-radius:8px;border:1px dashed var(--line);background:none;
+    cursor:pointer;color:var(--muted);padding:0;display:inline-flex;align-items:center;
+    justify-content:center;line-height:0}
+  .markbtn svg{width:17px;height:17px;display:block;opacity:.55}
   .markbtn:hover{border-style:solid;border-color:var(--ink);color:var(--ink);background:#EAEFF4}
+  .markbtn:hover svg,.markbtn.has svg{opacity:1}
   .markbtn.red{color:var(--start)}
   .markbtn.red:hover{border-color:var(--start);color:var(--start);background:#FCEEF3}
-  .markbtn.has{border-style:solid;border-color:currentColor;background:#EAEFF4;font-size:11px}
-  .markbtn.red.has{background:#FCEEF3}
-  tr.editing td{background:#FFFCEF}
-  .edithint{font-size:12.5px;color:var(--muted);padding:11px 15px;border-top:1px solid var(--line);
-    background:#FBFCFD}
+  .markbtn.has{border-style:solid;border-color:#B9C6D3;background:#EAEFF4;color:var(--ink)}
+  .markbtn.red.has{border-color:#EBB3C8;background:#FCEEF3;color:var(--start)}
 
   /* ---------- Tagebuch ---------- */
   .entry{padding:16px 17px;border-bottom:1px solid var(--line)}
@@ -337,7 +358,7 @@
   .entryhead .open{margin-left:auto}
   .entry .blk{margin-top:11px;padding-left:12px;border-left:2px solid var(--line)}
   .entry .blk.remblk{border-left-color:var(--start)}
-  .entry .blk h4{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+  .entry .blk h4{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
     color:var(--muted);font-weight:400;margin:0 0 4px}
   .entry .blk.remblk h4{color:var(--start)}
   .entry .blk .txt{white-space:pre-wrap;font-size:15px;line-height:1.6}
@@ -402,7 +423,7 @@
   .placepanel .x{position:absolute;top:6px;right:8px;background:none;border:none;cursor:pointer;
     color:var(--muted);font-family:var(--mono);font-size:17px;line-height:1;padding:2px 5px;border-radius:2px}
   .placepanel .x:hover{color:var(--ink);background:#EAEFF4}
-  .placepanel .meta{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  .placepanel .meta{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;
     color:var(--muted);margin:0}
   .placepanel .infotxt{white-space:pre-wrap;font-size:14px;line-height:1.55;margin:10px 0 0}
   /* Lange Adressen brechen erst um, wenn sie sonst nicht passen. */
@@ -419,11 +440,27 @@
   .kopierbtn.fertig .ok{display:block}
   .placepanel .rosezeile{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;
     text-transform:uppercase;color:var(--start);margin:7px 0 0}
-  /* Auf dem Handy sitzt das Infofeld unten und lässt die obere Kartenhälfte frei —
-     dort schließt ein Klick in die Karte es wieder. */
-  @media(max-width:560px){
-    .profile .zahl{font-size:8.5px;letter-spacing:-.03em}
-    .placepanel{left:8px;right:8px;bottom:22px;width:auto;max-height:52%}
+  .pplinks{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+  .pplinks .btn{display:inline-flex;align-items:center;gap:5px;text-decoration:none;padding:5px 10px}
+  .pplinks svg{width:15px;height:15px;display:block}
+  .pphandle,.ppmehrknopf{display:none}
+  @media(max-width:560px){.profile .zahl{font-size:8.5px;letter-spacing:-.03em}}
+  /* Am Handy: das Infofeld als Blatt am unteren Kartenrand, über die ganze Breite.
+     Zuerst klein (Name, Art, Knöpfe); „Infos und Koordinaten“ oder ein Wisch nach
+     oben zeigt alles. Die obere Kartenhälfte bleibt frei — ein Tipp dort schließt es. */
+  @media(max-width:640px){
+    .placepanel{left:0;right:0;bottom:0;width:auto;max-height:48%;border-radius:16px 16px 0 0;
+      border-bottom:none;padding:24px 16px 14px;box-shadow:0 -4px 22px rgba(21,32,43,.22)}
+    .placepanel.ganz{max-height:calc(100% - 16px)}
+    .pphandle{display:flex;justify-content:center;align-items:center;position:absolute;
+      left:0;right:0;top:0;height:24px;cursor:grab;touch-action:none}
+    .pphandle i{width:40px;height:5px;border-radius:3px;background:#C9D2DB}
+    .placepanel .x{top:8px}
+    .placepanel:not(.ganz) .ppmehr{display:none}
+    .placepanel:not(.ganz) .ppmehrknopf{display:inline-block;background:none;border:none;
+      font:inherit;font-size:13.5px;color:var(--chart);padding:10px 0 0;cursor:pointer}
+    .pplinks .btn{flex:1 1 0;justify-content:center;padding:8px 6px}
+    .placepanel .ppact .btn{padding:8px 13px}
   }
 
   /* Die Legende unter der Karte erklärt nur die Farben. */
@@ -441,6 +478,23 @@
   .legitem .kara svg{display:block}
   /* Trennt in der Legende die Art des Orts von den beiden Flugbuch-Knöpfen. */
   .legsep{width:1px;height:17px;background:var(--line);margin:0 3px;flex:none}
+  /* Die Legende als „?“ in der Karte — nur am Handy, dort fehlt sie unter der Karte. */
+  .legknopf{display:none}
+  .legauf{width:34px;height:34px;border-radius:50%;border:1px solid rgba(0,0,0,.2);
+    background:var(--panel);font:inherit;font-size:17px;font-weight:700;color:var(--ink);
+    cursor:pointer;box-shadow:0 1px 5px rgba(21,32,43,.2)}
+  .legbox{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    box-shadow:0 6px 20px rgba(21,32,43,.2);padding:8px 30px 8px 4px;display:flex;
+    flex-direction:column;align-items:flex-start}
+  .legbox[hidden]{display:none}
+  .legbox .legsep{display:none}
+  .legbox .legitem{color:var(--ink);padding:3px 8px}
+  .legzu{position:absolute;top:4px;right:4px;background:none;border:none;font-size:18px;
+    color:var(--muted);cursor:pointer;padding:2px 7px;line-height:1}
+  @media(max-width:640px){
+    .legknopf{display:block}
+    #legend{display:none}
+  }
 
   .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   /* ---------- Filterleiste über der Karte ----------
@@ -475,7 +529,7 @@
   .vorschlag li{display:flex;align-items:center;gap:9px;padding:7px 12px;cursor:pointer;
     font-size:14px;line-height:1.3}
   .vorschlag li.an, .vorschlag li:hover{background:#FCEEF3}
-  .vorschlag li .wo{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.06em;
+  .vorschlag li .wo{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.06em;
     text-transform:uppercase;color:var(--muted);margin-top:2px}
   .vorschlag li mark{background:none;color:var(--start);font-weight:650}
   .vorschlag li.leer{cursor:default;color:var(--muted);font-size:13px}
@@ -494,6 +548,16 @@
     padding:5px 11px}
   .armknopf:hover{background:#F2F5F8}
   .armknopf.an{background:var(--start);color:#fff}
+  .armknopf .armzeichen{display:none}
+  @media(max-width:640px){
+    .armknopf{width:46px;height:46px;border-radius:50%;padding:0;display:flex;
+      align-items:center;justify-content:center;background:var(--start);color:#fff;
+      border-color:rgba(255,255,255,.9);box-shadow:0 2px 8px rgba(21,32,43,.25)}
+    .armknopf:hover{background:var(--start)}
+    .armknopf.an{background:var(--ink)}
+    .armknopf .armtext{display:none}
+    .armknopf .armzeichen{display:block;font-size:27px;font-weight:400;line-height:1;margin-top:-2px}
+  }
   /* Genug Platz: alles in einer Zeile, nichts bricht um. */
   .fbarkopf{display:none}
   @container karte (min-width:1070px){
@@ -535,18 +599,200 @@
     .fsuche input{width:100%}
     .fende{margin-left:0;align-items:stretch}
     .fknoepfe{justify-content:flex-start}
+    /* Aufgeklappt liegt der Filter als Feld ÜBER der Karte, statt sie nach unten
+       aus dem Bild zu schieben. Unten bleibt „12 Orte zeigen“ stehen, das ihn
+       wieder schließt. (Im Vollbild gilt die schwebende Variante weiter oben.) */
+    #mapwrap:not(.fsfake):not(:fullscreen) .fbar{position:relative}
+    #mapwrap:not(.fsfake):not(:fullscreen) .fbar.auf .fgruppen{position:absolute;left:0;right:0;
+      top:100%;z-index:1100;background:var(--panel);overflow:auto;padding-top:12px;padding-bottom:0;
+      max-height:calc(var(--kh, 60vh) - 8px);border-bottom:1px solid var(--line);
+      box-shadow:0 10px 24px rgba(21,32,43,.18)}
+    #mapwrap:not(.fsfake):not(:fullscreen) .fende{position:sticky;bottom:0;background:var(--panel);
+      padding:10px 0 12px;margin-top:4px;border-top:1px solid var(--line)}
+    #mapwrap:not(.fsfake):not(:fullscreen) .fknoepfe{justify-content:space-between}
+    #mapwrap:not(.fsfake):not(:fullscreen) #f-zeigen{display:inline-flex;flex:1 1 auto;justify-content:center}
   }
+  #f-zeigen{display:none}
   /* Im Reiter „Orte“ steht die Karte allein über die ganze Breite. Nur solange ein
      Ort angelegt oder bearbeitet wird, rückt das Formular rechts daneben. */
   #v-orte .cols{grid-template-columns:1fr}
   #v-orte .cols.mitform{grid-template-columns:1.6fr 1fr}
   #v-orte .cols:not(.mitform) #placecard{display:none}
   @media(max-width:820px){#v-orte .cols.mitform{grid-template-columns:1fr}}
-  @media(min-width:821px){#v-orte #map{height:max(520px, calc(100vh - 230px))}}
+  @media(min-width:821px){#v-orte #map{height:var(--kh, max(520px, calc(100vh - 230px)))}}
   /* Der Punkt, der gerade gesetzt oder verschoben wird — er lässt sich ziehen. */
   .pinmark{display:block;width:21px;height:21px;box-sizing:border-box;border-radius:50%;
     border:2.5px dashed currentColor;background:rgba(255,255,255,.55);cursor:grab}
   .leaflet-marker-draggable:active .pinmark{cursor:grabbing}
+
+  /* ---------- Fenster: Überschrift ----------
+     Titel links mit Abstand zum Rand, das × ganz rechts in der Ecke. */
+  .modal h2{display:flex;align-items:center;gap:10px;margin:0;padding:13px 15px;
+    border-bottom:1px solid var(--line);font-size:16.5px;font-weight:650;line-height:1.3}
+
+  /* ---------- Reiter: Symbole und „Mehr“ ----------
+     Am PC stehen alle sieben Reiter als Text oben rechts, wie bisher. Die
+     Symbole und der Knopf „Mehr“ gibt es nur auf dem Handy (siehe unten). */
+  nav .ni{display:none}
+  nav .navmehr{display:contents}
+  nav #t-mehr{display:none}
+
+  /* ---------- Flug eintragen ---------- */
+  #addbtn{display:inline-flex;align-items:center;gap:6px;font-family:var(--sans);
+    letter-spacing:0;text-transform:none}
+  #addbtn svg{width:15px;height:15px;display:block}
+
+  /* ---------- Flüge als Kärtchen (nur Handy) ---------- */
+  .flugkarten{display:none}
+  .fk{display:block;padding:12px 15px 13px;border-bottom:1px solid var(--line);cursor:pointer}
+  .fk:last-child{border-bottom:none}
+  .fk:active{background:#F2F5F8}
+  .fk:focus-visible{outline:2px solid var(--start);outline-offset:-2px}
+  .fk-kopf{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11.5px;
+    color:var(--muted);letter-spacing:.02em}
+  .fk-marken{margin-left:auto;display:flex;gap:5px}
+  .fk-marke{font-family:var(--sans);font-size:10.5px;letter-spacing:.02em;border-radius:99px;
+    padding:1px 8px;border:1px solid var(--line);color:var(--muted);background:#F2F5F8}
+  .fk-marke.rem{border-color:#F2C3D4;color:var(--start);background:#FCEEF3}
+  .fk-mitte{display:flex;align-items:baseline;gap:10px;margin-top:3px}
+  .fk-art{font-weight:600;font-size:15.5px}
+  .fk-dauer{margin-left:auto;font-family:var(--mono);font-size:17px;font-weight:600;white-space:nowrap}
+  .fk-dauer small{font-size:11px;font-weight:400;color:var(--muted);margin-left:2px}
+  .fk-weg{font-size:14px;margin-top:2px}
+  .fk-weg .pfeil{margin:0 3px}
+  .fk-meta{display:flex;flex-wrap:wrap;align-items:center;gap:3px 14px;margin-top:5px;
+    font-size:12.5px;color:var(--muted)}
+  .fk-meta .ascbox .ico svg{width:17px;height:17px}
+
+  /* ---------- Formular „Flug eintragen“ ---------- */
+  .flugmodal{max-width:620px}
+  .flugmodal .body{padding:15px}
+  .flugmodal .pair{gap:12px}
+  .flugmodal [hidden]{display:none!important}
+  .flugmodal select:disabled{opacity:.5}
+  .flugmodal .ffrem{border-left:3px solid var(--start)}
+  .flugmodal .actions{position:sticky;bottom:0;background:var(--panel)}
+  .flugmodal .ffhinweis{margin:2px 0 0}
+  .dauer{display:flex;align-items:center;gap:6px}
+  .dauer input{min-width:0;flex:1 1 0}
+  .dauer .dz{font-size:12.5px;color:var(--muted);flex:none}
+
+  /* ══════════ HANDY ══════════ */
+  @media(max-width:640px){
+    .wrap{padding-left:max(14px, env(safe-area-inset-left));
+      padding-right:max(14px, env(safe-area-inset-right));
+      padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+    #whoami{display:none}
+    header{padding-bottom:8px}
+
+    /* Die Reiter wandern als Leiste an den unteren Rand — dort, wo der Daumen ist.
+       Vier Reiter direkt, die übrigen drei unter „Mehr“. */
+    nav{position:fixed;left:0;right:0;bottom:0;z-index:450;margin:0;
+      display:grid;grid-template-columns:repeat(5,1fr);gap:2px;
+      background:var(--panel);border-top:1px solid var(--line);
+      box-shadow:0 -2px 12px rgba(21,32,43,.07);
+      padding:5px max(6px, env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left))}
+    nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;
+      gap:3px;min-height:52px;padding:5px 2px 4px;font-size:11px;border-radius:9px;
+      color:var(--muted);-webkit-tap-highlight-color:transparent}
+    nav button:hover{background:none;color:var(--muted)}
+    nav .ni{display:block;width:24px;height:24px}
+    nav button[aria-selected="true"],nav button[aria-selected="true"]:hover,
+    nav #t-mehr.aktiv{background:none;color:var(--start);font-weight:600}
+    nav #t-mehr{display:flex}
+    nav .navmehr{display:none;position:absolute;right:max(8px, env(safe-area-inset-right));
+      bottom:calc(100% + 8px);flex-direction:column;min-width:210px;padding:6px;
+      background:var(--panel);border:1px solid var(--line);border-radius:12px;
+      box-shadow:0 10px 30px rgba(21,32,43,.2)}
+    nav.mehr-auf .navmehr{display:flex}
+    nav .navmehr button{flex-direction:row;justify-content:flex-start;gap:13px;min-height:48px;
+      padding:10px 14px;font-size:15px;color:var(--ink)}
+    nav .navmehr button[aria-selected="true"]{background:#FCEEF3;color:var(--start)}
+    .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+
+    /* Kennzahlen: drei nebeneinander, kleiner. Im Reiter „Flüge“ nur eine
+       Zeile mit den drei wichtigsten, alle sechs stehen unter „Statistik“. */
+    .readout{grid-template-columns:repeat(3,1fr);margin-bottom:14px}
+    .readout > div{padding:10px 9px 9px;border-right:1px solid var(--line)}
+    .readout > div:nth-child(3n){border-right:none}
+    .readout > div:nth-child(-n+3){border-bottom:1px solid var(--line)}
+    .readout .lbl,.readout .val{padding:0;border:none}
+    .readout .lbl{font-size:10.5px;letter-spacing:.05em;margin-bottom:4px}
+    .readout .val{font-size:20px}
+    .readout .val small{font-size:10.5px;margin-left:2px}
+    .readout.kompakt > div:nth-child(1),.readout.kompakt > div:nth-child(5),
+    .readout.kompakt > div:nth-child(6){display:none}
+    .readout.kompakt > div{border-bottom:none}
+    .readout.kompakt > div:nth-child(4){border-right:none}
+
+    /* Flüge: Kärtchen statt breiter Tabelle. Die Liste läuft mit der Seite. */
+    #flightlist .tablewrap{display:none}
+    .flugkarten{display:block}
+
+    /* Das Formular füllt den ganzen Bildschirm, Speichern bleibt unten stehen. */
+    #flugform{padding:0;align-items:stretch}
+    #flugform .flugmodal{max-width:none;max-height:none;height:100%;border:none;border-radius:0;
+      display:flex;flex-direction:column}
+    #flugform .flugmodal .body{flex:1 1 auto}
+    #flugform .actions{padding-bottom:calc(15px + env(safe-area-inset-bottom))}
+    #flugform input,#flugform select,#flugform textarea{font-size:16px;padding:9px 10px}
+
+    /* Karte: Zoomen geht am Handy mit zwei Fingern — die Knöpfe + und − fallen
+       weg und machen Platz. Der Quellenhinweis unten wird kleiner. */
+    #map .leaflet-control-zoom{display:none}
+    #map .leaflet-control-attribution{font-size:9px;line-height:1.3;max-width:70%}
+  }
+
+  /* ---------- Orte: Karte oder Liste ---------- */
+  .ortekopf{display:flex;align-items:center;gap:12px;padding:9px 12px;border-bottom:1px solid var(--line)}
+  .ortekopf .fsegs button{padding:6px 16px}
+  .ortezahl{margin-left:auto;font-size:13px;color:var(--muted)}
+  #mapwrap.alsliste #map,#mapwrap.alsliste .placepanel,#mapwrap.alsliste .fadenkreuz,
+  #mapwrap.alsliste .setzbar{display:none}
+  .ortliste{height:var(--kh, 60vh);overflow:auto;background:var(--panel)}
+  .ortliste[hidden]{display:none}
+  .olsort{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);
+    position:sticky;top:0;background:var(--panel);z-index:2;flex-wrap:wrap}
+  .olsort > span{font-family:var(--mono);font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+  .oleintraege{list-style:none;margin:0;padding:0}
+  .oleintraege li{border-bottom:1px solid var(--line)}
+  .oleintraege button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;
+    background:none;border:none;cursor:pointer;padding:9px 14px;color:var(--ink)}
+  .oleintraege button:hover{background:#F2F5F8}
+  .olzeichen{width:34px;height:34px;display:flex;align-items:center;justify-content:center;flex:none}
+  .oltext{min-width:0;flex:1 1 auto}
+  .oltext b{display:block;font-weight:600;font-size:15px}
+  .oltext small{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
+  .olrechts{font-family:var(--mono);font-size:13px;font-weight:600;flex:none}
+  .olleer{padding:22px 15px;color:var(--muted);text-align:center;border:none!important}
+
+  /* ---------- Orte am Handy: Fadenkreuz und Formular als Blatt ---------- */
+  .fadenkreuz{position:absolute;left:50%;z-index:1050;width:0;height:0;pointer-events:none}
+  .fadenkreuz[hidden],.setzbar[hidden]{display:none}
+  .fadenkreuz i{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;
+    border:2.5px solid var(--start);box-shadow:0 0 0 2px #fff,inset 0 0 0 2px #fff}
+  .fadenkreuz::before,.fadenkreuz::after{content:"";position:absolute;background:var(--start);
+    box-shadow:0 0 0 1.5px #fff}
+  .fadenkreuz::before{left:-1.5px;top:-34px;width:3px;height:68px}
+  .fadenkreuz::after{top:-1.5px;left:-34px;height:3px;width:68px}
+  .setzbar{position:absolute;left:10px;right:10px;bottom:12px;z-index:1050;display:flex;
+    align-items:center;gap:10px;background:var(--panel);border-radius:12px;padding:10px 10px 10px 14px;
+    box-shadow:0 4px 18px rgba(21,32,43,.25);font-size:13.5px;line-height:1.35}
+  .setzbar .btn{flex:none;background:var(--start);border-color:var(--start)}
+  @media(max-width:640px){
+    /* Das Formular „Ort“ kommt von unten herein und deckt die Karte nur halb ab. */
+    #v-orte .cols.mitform #placecard{position:fixed;left:0;right:0;bottom:0;z-index:460;
+      max-height:62vh;overflow:auto;border-radius:16px 16px 0 0;border:none;
+      box-shadow:0 -6px 26px rgba(21,32,43,.25);padding-bottom:env(safe-area-inset-bottom)}
+    #placecard h2{position:sticky;top:0;background:var(--panel);z-index:2;justify-content:center}
+    #placecard h2::before{content:"";position:absolute;top:6px;left:50%;margin-left:-20px;
+      width:40px;height:5px;border-radius:3px;background:#C9D2DB}
+    #placecard .rowend{position:sticky;bottom:0;background:var(--panel);padding:10px 0 4px;
+      margin-top:6px;border-top:1px solid var(--line)}
+    /* Die rosa Hinweiszeile unter der Karte braucht es am Handy nicht —
+       Fadenkreuz-Leiste und Formular sagen selbst, was zu tun ist. */
+    #v-orte .maphint{display:none!important}
+  }
 
   @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -589,18 +835,23 @@
   <header>
     <h1><img class="logo" src="favicon.svg" alt="">Wolkenatlas</h1>
     <span class="sub" id="whoami"></span>
-    <nav role="tablist">
-      <button role="tab" id="t-flug" aria-selected="true" onclick="show('flug')">Flüge</button>
-      <button role="tab" id="t-orte" aria-selected="false" onclick="show('orte')">Orte</button>
-      <button role="tab" id="t-sos"  aria-selected="false" onclick="show('sos')">S.o.S.</button>
-      <button role="tab" id="t-rem"  aria-selected="false" onclick="show('rem')">Reminder</button>
-      <button role="tab" id="t-gear" aria-selected="false" onclick="show('gear')">Ausrüstung</button>
-      <button role="tab" id="t-stat" aria-selected="false" onclick="show('stat')">Statistik</button>
-      <button role="tab" id="t-save" aria-selected="false" onclick="show('save')">Sicherung</button>
+    <!-- Am PC: alle Reiter als Text oben rechts. Auf dem Handy: Leiste am unteren
+         Rand mit Symbolen; Ausrüstung, Statistik und Sicherung stecken unter „Mehr“. -->
+    <nav role="tablist" id="nav">
+      <button role="tab" id="t-flug" aria-selected="true" onclick="show('flug')"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5C6.5 4 17.5 4 21 9.5"></path><path d="M3 9.5 11 18M21 9.5 13 18M8.5 7l3 11M15.5 7l-3 11"></path><circle cx="12" cy="19.6" r="1.5" fill="currentColor" stroke="none"></circle></svg><span>Flüge</span></button>
+      <button role="tab" id="t-orte" aria-selected="false" onclick="show('orte')"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.5s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z"></path><circle cx="12" cy="10.5" r="2.3"></circle></svg><span>Orte</span></button>
+      <button role="tab" id="t-sos"  aria-selected="false" onclick="show('sos')"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7.5" y="2.5" width="9" height="19" rx="3"></rect><circle cx="12" cy="7" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="17" r="1.6"></circle></svg><span>S.o.S.</span></button>
+      <button role="tab" id="t-rem"  aria-selected="false" onclick="show('rem')"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4Z"></path><path d="M10 21a2.1 2.1 0 0 0 4 0"></path></svg><span>Reminder</span></button>
+      <button type="button" id="t-mehr" aria-haspopup="true" aria-expanded="false" onclick="toggleMehr()"><svg class="ni" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.9"></circle><circle cx="12" cy="12" r="1.9"></circle><circle cx="18.5" cy="12" r="1.9"></circle></svg><span>Mehr</span></button>
+      <div class="navmehr" id="navmehr">
+        <button role="tab" id="t-gear" aria-selected="false" onclick="show('gear')"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="7" width="13" height="14" rx="3"></rect><path d="M9 7V5.5a3 3 0 0 1 6 0V7M9 13h6"></path></svg><span>Ausrüstung</span></button>
+        <button role="tab" id="t-stat" aria-selected="false" onclick="show('stat')"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5h17M6 20.5v-8M10.5 20.5V5M15 20.5v-6M19.5 20.5V9"></path></svg><span>Statistik</span></button>
+        <button role="tab" id="t-save" aria-selected="false" onclick="show('save')"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11M7.5 10 12 14.5 16.5 10"></path><path d="M4 15.5v3.5a1.5 1.5 0 0 0 1.5 1.5h13a1.5 1.5 0 0 0 1.5-1.5v-3.5"></path></svg><span>Sicherung</span></button>
+      </div>
     </nav>
   </header>
 
-  <div class="readout" id="readout-flug">
+  <div class="readout kompakt" id="readout-flug">
     <div><div class="lbl">Flüge diesen Monat</div><div class="val" id="r-cnt-month">0</div></div>
     <div><div class="lbl">Flüge dieses Jahr</div><div class="val" id="r-cnt-year">0</div></div>
     <div><div class="lbl">Flüge insgesamt</div><div class="val" id="r-cnt-total">0</div></div>
@@ -613,17 +864,14 @@
   <!-- ---------- FLÜGE ---------- -->
   <section class="view on" id="v-flug">
     <div class="card">
-      <h2><span id="flugtitle">Flüge</span>
+      <h2><span>Flüge</span>
         <span class="tools">
-          <button class="btn small" id="tablesave" style="display:none" onclick="saveTable()">Speichern</button>
-          <button class="btn small ghost" id="tablecancel" style="display:none" onclick="cancelEdit()">Abbrechen</button>
-          <button class="iconbtn" id="addbtn" onclick="addRow()"
-            title="Neuen Flug eintragen" aria-label="Neuen Flug eintragen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></button>
+          <button class="btn small" id="addbtn" onclick="openFlugForm()"><svg viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path
+            d="M12 5v14M5 12h14"></path></svg>Flug eintragen</button>
         </span>
       </h2>
       <div id="flightlist"></div>
-      <p class="edithint" id="edithint" style="display:none">Änder, was du willst, und drück dann
-        <b>Speichern</b>. Kein Feld ist Pflicht — was du leer lässt, bleibt leer.</p>
       <p class="note" id="noplaces" style="padding:0 15px;margin:10px 0"></p>
       <p class="note" id="needcols" style="padding:0 15px;margin:10px 0"></p>
     </div>
@@ -640,6 +888,14 @@
   <section class="view" id="v-orte">
     <div class="cols">
       <div class="card">
+        <!-- Karte oder Liste. Der Filter darunter gilt für beides. -->
+        <div class="ortekopf">
+          <div class="fsegs ansicht" id="o-ansicht" role="group" aria-label="Ansicht">
+            <button type="button" data-ansicht="karte" aria-pressed="true">Karte</button>
+            <button type="button" data-ansicht="liste" aria-pressed="false">Liste</button>
+          </div>
+          <span class="ortezahl" id="o-zahl"></span>
+        </div>
         <div id="mapwrap">
           <!-- Die Filterleiste steht oben über der Karte. Sie liegt mit im Vollbild-Bereich,
                damit sie auch dort zu bedienen ist. -->
@@ -671,8 +927,9 @@
                 <div class="fsegs" id="f-typen" role="group" aria-label="Art des Orts">
                   <button type="button" data-typ="start">Start</button>
                   <button type="button" data-typ="land">Landung</button>
-                  <button type="button" data-typ="ground">Übung</button>
+                  <button type="button" data-typ="ground">Groundhandling</button>
                   <button type="button" data-typ="alpin">Alpin</button>
+                  <button type="button" data-typ="family">Family</button>
                 </div>
               </div>
               <div class="fgr fsuche">
@@ -694,14 +951,35 @@
               <div class="fgr fende">
                 <div class="fknoepfe">
                   <button class="btn small ghost" onclick="resetFilter()">Zurücksetzen</button>
+                  <!-- Nur in der zugeklappten Leiste (Handy): schließt den Filter und zeigt die Treffer. -->
+                  <button class="btn small" id="f-zeigen" onclick="toggleFilter(false)">Orte zeigen</button>
                 </div>
               </div>
             </div>
             <p class="fnote" id="f-ohnehoehe" style="display:none"></p>
           </div>
           <div id="map"></div>
+          <!-- Nur am Handy beim Anlegen: ein Fadenkreuz in der Kartenmitte und unten
+               der Knopf „Hier setzen“. Man schiebt die Karte statt zu zielen. -->
+          <!-- Die Liste steht an der Stelle der Karte, gleich hoch. -->
+          <div class="ortliste" id="ortliste" hidden>
+            <div class="olsort"><span>Sortieren</span>
+              <div class="fsegs" id="ol-sort" role="group" aria-label="Sortieren nach">
+                <button type="button" data-sort="name" aria-pressed="true">Name</button>
+                <button type="button" data-sort="fluege" aria-pressed="false">Flüge</button>
+                <button type="button" data-sort="hoehe" aria-pressed="false">Höhe</button>
+                <button type="button" data-sort="weg" aria-pressed="false">Entfernung</button>
+              </div></div>
+            <ul class="oleintraege" id="ol-eintraege"></ul>
+          </div>
+          <div class="fadenkreuz" id="fadenkreuz" hidden aria-hidden="true"><i></i></div>
+          <div class="setzbar" id="setzbar" hidden>
+            <span>Karte schieben, bis das Kreuz auf dem Platz sitzt.</span>
+            <button class="btn" onclick="hierSetzen()">Hier setzen</button>
+          </div>
           <!-- Das Infofeld liegt in der Karte drin, damit es auch im Vollbild aufgeht. -->
           <div class="placepanel" id="placepanel" hidden>
+            <div class="pphandle" aria-hidden="true"><i></i></div>
             <button class="x" title="Schließen" aria-label="Infofeld schließen" onclick="closePlaceInfo()">×</button>
             <div id="pp-body"></div>
             <div class="ppact">
@@ -712,15 +990,9 @@
           </div>
         </div>
         <!-- Nur zur Erklärung der Farben. Gefiltert wird in der Leiste über der Karte. -->
-        <div class="legend" id="legend">
-          <span class="legitem"><i class="dot" style="color:var(--start)"></i> Startplatz</span>
-          <span class="legitem"><i class="dot" style="color:var(--chart)"></i> Landeplatz</span>
-          <span class="legitem"><i class="dot" style="color:var(--ground)"></i> Übungsgelände</span>
-          <span class="legitem"><span class="kara" id="leg-alpin"></span> Alpin</span>
-          <span class="legsep" aria-hidden="true"></span>
-          <span class="legitem"><i class="dot offen" style="color:var(--noflight)"></i> noch kein Flug</span>
-          <span class="legitem"><i class="dot" style="color:var(--landneu)"></i> Landeplatz, noch kein Flug</span>
-        </div>
+        <!-- Die Legende baut das Skript (legendeHTML). Am Handy steht sie stattdessen
+             als kleiner „?“-Knopf unten links in der Karte. -->
+        <div class="legend" id="legend"></div>
 
         <!-- Steht nur da, solange ein Ort gesetzt oder verschoben wird — sonst leer und weg. -->
         <div class="maphint" id="hint" style="display:none"></div>
@@ -736,8 +1008,9 @@
             <select id="p-type">
               <option value="start">Startplatz</option>
               <option value="land">Landeplatz</option>
-              <option value="ground">Übungsgelände</option>
+              <option value="ground">Groundhandling</option>
               <option value="alpin">Alpin</option>
+              <option value="family">Family Spot</option>
             </select></div>
           <div class="field" id="p-dirfield" style="display:none">
             <label>Mögliche Startrichtungen</label>
@@ -879,6 +1152,18 @@
   </div>
 </div>
 
+<!-- Einen Flug eintragen oder ändern: alle Angaben untereinander. -->
+<div class="overlay" id="flugform" onclick="if(event.target===this)closeFlugForm()">
+  <div class="modal flugmodal" role="dialog" aria-modal="true" aria-labelledby="ff-title">
+    <h2 id="ff-title">Neuer Flug<button class="x" title="Schließen" onclick="closeFlugForm()">×</button></h2>
+    <div class="body" id="ff-body"></div>
+    <div class="actions">
+      <button class="btn" id="ff-save" onclick="saveFlugForm()">Speichern</button>
+      <button class="btn ghost" onclick="closeFlugForm()">Abbrechen</button>
+    </div>
+  </div>
+</div>
+
 <div class="overlay" id="confirm" onclick="if(event.target===this)closeConfirm()">
   <div class="modal" style="max-width:420px" role="alertdialog" aria-modal="true" aria-labelledby="c-title">
     <h2 id="c-title">Wirklich löschen?</h2>
@@ -955,15 +1240,19 @@ let infoId = null;
    „Alle Orte ins Bild holen“. */
 let kartePasst = false;
 /* Die Arten, die im Filter an- und abgewählt werden können. */
-const ALLETYPEN = ['start','land','ground','alpin'];
+const ALLETYPEN = ['start','land','ground','alpin','family'];
 /* Der Filter über den Orten: Höhe von/bis, Eintrag im Flugbuch, Startrichtungen.
    Leer beziehungsweise „alle“ heißt: kein Filter, alle Orte sind zu sehen. */
-const F = { typen:[...ALLETYPEN], min:'', max:'', log:'alle', dirs:[] };
+/* Beim Öffnen sind nur die Orte zum Fliegen an. Alpin-Orte und Family Spots
+   blendet erst ein Klick auf „Alpin“ bzw. „Family“ im Filter ein. */
+const STANDARDTYPEN = ['start','land','ground'];
+const F = { typen:[...STANDARDTYPEN], min:'', max:'', log:'alle', dirs:[] };
+/* Weichen die gewählten Arten vom Standard ab? Nur dann gilt das als Filter. */
+const artenGeaendert = () => F.typen.length !== STANDARDTYPEN.length
+  || STANDARDTYPEN.some(t => !F.typen.includes(t));
 
 const pad = n => String(n).padStart(2,'0');
 const fmt = m => { const v = +m || 0; return Math.floor(v/60) + ':' + pad(v%60); };
-const t2m = v => { if(!v) return 0; const [h,m] = v.split(':'); return (+h||0)*60 + (+m||0); };
-const m2t = m => pad(Math.floor(m/60)) + ':' + pad(m%60);
 const esc = s => String(s??'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* Alle Angaben eines Flugs dürfen leer sein — darum überall auf Leerwerte gefasst sein. */
 const deDate = iso => { if(!iso) return ''; const [y,m,d] = iso.split('-'); return d+'.'+m+'.'+y; };
@@ -983,19 +1272,19 @@ const KINDS = {hikefly:'Hike & Fly', thermik:'Thermik/Soaring', schule:'Ausbildu
    Datenbank stehen, werden beim Laden umgestellt — siehe „Umstellung“ weiter unten.
    Farbe und Name dafür bleiben nur stehen, damit so ein Ort in den Sekunden bis zur
    Umstellung nicht ohne Beschriftung dasteht. Auswählen lässt er sich nicht mehr. */
-const COLOR = {start:'#C0326B', land:'#2E5A88', both:'#A8813F', ground:'#3F7D62', alpin:'#0096FF'};
-const TYPEN = {start:'Start', land:'Landung', both:'Start + Landung', ground:'Übungsgelände', alpin:'Alpin'};
+const COLOR = {start:'#C0326B', land:'#2E5A88', both:'#A8813F', ground:'#3F7D62', alpin:'#0096FF',
+               family:'#8E44D8'};
+const TYPEN = {start:'Start', land:'Landung', both:'Start + Landung', ground:'Groundhandling', alpin:'Alpin',
+               family:'Family Spot'};
 /* Wie die Arten in der Legende unter der Karte heißen. */
-const ARTLBL = {start:'Startplatz', land:'Landeplatz', ground:'Übungsgelände', alpin:'Alpin'};
-/* Alpin-Orte (Touren, Kletterei, Klettersteige) haben mit Flügen nichts zu tun:
-   Sie sind immer blitzblau, nie „noch kein Flug“, und stehen bei keinem Flug zur Wahl. */
-const alpin = p => p.type === 'alpin';
-/* Orange heißt: an diesem Ort steht noch kein Flug im Flugbuch. Sobald einer
-   eingetragen ist, bekommt der Punkt die Farbe seiner Art — Startplätze rot. */
-const KEINFLUG = '#E07A1F';
-/* Ausnahme: Ein Landeplatz ohne Flug ist hellgrün und durchgezogen gezeichnet —
-   also wie ein geflogener Landeplatz, nur in einer anderen Farbe. */
-const LANDNEU = '#8BC34A';
+const ARTLBL = {start:'Startplatz', land:'Landeplatz', ground:'Groundhandling', alpin:'Alpin',
+                family:'Family Spot'};
+/* Alpin-Orte (Touren, Kletterei, Klettersteige) und Family Spots (Ausflugsziele mit
+   der Familie) haben mit Flügen nichts zu tun: Sie haben immer ihre eigene Farbe,
+   sind nie „noch kein Flug“ und stehen bei keinem Flug zur Wahl. */
+const alpin  = p => p.type === 'alpin';
+const family = p => p.type === 'family';
+const ohneFlug = p => alpin(p) || family(p);
 /* Wie viele Flüge an einem Ort hängen. Gezählt wird einmal für alle Orte und erst
    wieder, wenn die Flüge neu geladen wurden — die Zahl wird beim Zeichnen von
    Karte und Liste sehr oft gebraucht. */
@@ -1008,11 +1297,13 @@ const fluegeAn = id => {
   }
   return flugZahl.get(id) || 0;
 };
-const farbeVon = p => (fluegeAn(p.id) || alpin(p)) ? (COLOR[p.type] || '#15202B')
-                   : p.type === 'land' ? LANDNEU : KEINFLUG;
-/* Gestrichelt heißt „noch kein Flug“ — außer beim Landeplatz, der dafür hellgrün ist,
-   und bei Alpin-Orten, an denen ohnehin nicht geflogen wird. */
-const gestrichelt = p => !fluegeAn(p.id) && p.type !== 'land' && !alpin(p);
+/* Eine Regel für alle Orte (seit Dezember 2026): Die Farbe sagt nur die Art.
+   Gestrichelt heißt „noch kein Flug“ — bei Start-, Lande- und Groundhandling-
+   Plätzen gleichermaßen. Alpin-Orte und Family Spots sind nie gestrichelt, dort
+   wird ohnehin nicht geflogen. (Früher war ein Ort ohne Flug orange, ein
+   Landeplatz ohne Flug hellgrün.) */
+const farbeVon = p => COLOR[p.type] || '#15202B';
+const gestrichelt = p => !fluegeAn(p.id) && !ohneFlug(p);
 /* Ein Link darf auch ohne „https://“ eingetippt werden. */
 const linkNorm = v => {
   const t = String(v ?? '').trim();
@@ -1163,7 +1454,7 @@ function zeigeKopie(kopie){
   Object.assign(HAS, kopie.HAS || {});
   S.places = kopie.places || []; S.gear = kopie.gear || []; S.flights = kopie.flights || [];
   renderAll(); renderStats(); syncForm();
-  if (!kartePasst) passeKarteAn();
+  if (!kartePasst) ersteAnsicht();
   const stand = new Date(kopie.zeit).toLocaleString('de-DE',
     {day:'numeric', month:'numeric', hour:'2-digit', minute:'2-digit'});
   document.getElementById('offline-stand').textContent = 'Stand ' + stand + ' Uhr';
@@ -1320,7 +1611,7 @@ async function loadAll(){
   renderAll(); renderStats();
   /* Die Höhen kommen nach: sie brauchen einen Moment und sollen das Laden nicht aufhalten.
      Orte, bei denen sie schon in der Datenbank steht, werden dabei übersprungen. */
-  if (!kartePasst) passeKarteAn();
+  if (!kartePasst) ersteAnsicht();
   const ohneHoehe = HAS.elev ? S.places.filter(p => p.elev == null) : S.places;
   ladeHoehen(ohneHoehe, () => { renderPlaceList(); drawPlaces(); }).then(hoehenNachtragen);
   return true;
@@ -1418,21 +1709,43 @@ async function migriereBeides(places, flights){
 
 /* ══════════ ANSICHTEN ══════════ */
 window.show = v => {
+  const wechsel = !document.getElementById('v-'+v).classList.contains('on');
   ['flug','rem','orte','sos','gear','stat','save'].forEach(k=>{
     document.getElementById('v-'+k).classList.toggle('on', k===v);
     document.getElementById('t-'+k).setAttribute('aria-selected', k===v);
   });
-  /* In „Orte“ und „S.o.S.“ steht keine Flug-Tabelle — die Zahlen oben bleiben weg. */
-  document.getElementById('readout-flug').style.display = (v==='orte'||v==='sos') ? 'none' : '';
+  /* Die Zahlen oben stehen nur bei „Flüge“ und „Statistik“. Bei „Flüge“ zeigt
+     das Handy davon nur eine schmale Zeile mit drei Zahlen („kompakt“). */
+  const zahlen = document.getElementById('readout-flug');
+  zahlen.style.display = (v==='flug'||v==='stat') ? '' : 'none';
+  zahlen.classList.toggle('kompakt', v==='flug');
+  /* „Mehr“ in der Handy-Leiste leuchtet, wenn einer seiner Reiter offen ist. */
+  document.getElementById('t-mehr').classList.toggle('aktiv', ['gear','stat','save'].includes(v));
+  toggleMehr(false);
+  /* Ein anderer Reiter fängt oben an — sonst stünde man mitten in der neuen Seite. */
+  if (wechsel) window.scrollTo(0, 0);
   if (v==='sos') sosRender();
   if (v==='orte' && map) setTimeout(() => {
+    kartenHoehe();
+    fadenkreuz();
     map.invalidateSize();
     /* Beim ersten Öffnen alle Orte ins Bild holen — jetzt kennt die Karte ihre Größe. */
-    if (!kartePasst) passeKarteAn();
+    if (!kartePasst) ersteAnsicht();
   }, 60);
   if (v==='stat') renderStats();
   if (v==='flug') flugHoehe();
 };
+
+/* Das Menü „Mehr“ der Handy-Leiste auf- und zuklappen. Ein Tipp daneben schließt es. */
+window.toggleMehr = auf => {
+  const nav = document.getElementById('nav');
+  const an = typeof auf === 'boolean' ? auf : !nav.classList.contains('mehr-auf');
+  nav.classList.toggle('mehr-auf', an);
+  document.getElementById('t-mehr').setAttribute('aria-expanded', an);
+};
+document.addEventListener('click', e => {
+  if (!e.target.closest('#nav')) toggleMehr(false);
+});
 
 /* ══════════ HÖHE ÜBER DEM MEER ══════════
    Die Höhe wird aus den Koordinaten geholt (Open Topo Data, kostenlos, ohne
@@ -1619,6 +1932,9 @@ function initMap(){
     attribution: '© OpenStreetMap, SRTM | © OpenTopoMap (CC-BY-SA)'
   }).addTo(map);
   layer = L.layerGroup().addTo(map);
+  map.on('moveend', merkeAnsicht);
+  /* Beim Zoomen neu zusammenfassen (siehe drawPlaces). */
+  map.on('zoomend', drawPlaces);
   /* Alle Kartenknöpfe sitzen unten rechts, damit die Karte auf dem Handy mit dem
      Daumen bedienbar ist. Unten stapelt Leaflet jeden neuen Knopf über den
      vorigen — deshalb von unten nach oben: Gelände, Kartennadel, Vollbild, Zoom. */
@@ -1627,11 +1943,14 @@ function initMap(){
   addVollbildKnopf();
   L.control.zoom({position:'bottomright', zoomInTitle:'Näher heranzoomen', zoomOutTitle:'Weiter wegzoomen'}).addTo(map);
   addOrtKnopf();
+  addLegendeKnopf();
   /* Art umgestellt: der Punkt auf der Karte bekommt sofort die passende Farbe,
      und die Windrose erscheint nur bei Orten, an denen gestartet wird. */
   document.getElementById('p-type').addEventListener('change', () => { drawPlaces(); syncForm(); });
   buildRose('p-rose', toggleDir);
   initFilter();
+  initInfoWisch();
+  initListe();
   map.on('click', e => {
     /* Ein Klick irgendwo in die Karte schließt ein offenes Infofeld — auch im Vollbild. */
     if (infoId) closePlaceInfo();
@@ -1650,12 +1969,15 @@ function initMap(){
 
 /* Die Stelle des Orts, der gerade angelegt oder bearbeitet wird. */
 function setzePending(lat, lng){
+  const neuGesetzt = !pending;
   pending = {lat, lng};
   document.getElementById('p-coord').value = lat.toFixed(5) + ', ' + lng.toFixed(5);
   zeigeHoehe(lat, lng);
   zeigeForm(true);
   syncForm();
   drawPlaces();
+  fadenkreuz();
+  if (neuGesetzt) setTimeout(punktUeberBlatt, 120);
 }
 
 /* „46.50000, 11.35000“, „46,5 11,3“ oder aus einer Karten-App kopiert. */
@@ -1703,6 +2025,68 @@ function passeKarteAn(){
   kartePasst = true;
 }
 
+/* Die erste Ansicht beim Öffnen der Karte:
+   1. Hast du die Karte schon einmal verschoben oder gezoomt, steht sie wieder genau
+      dort (gemerkt im Browser, je Gerät).
+   2. Sonst zeigt sie dein „Heimatgebiet“: die Gegend, in der die meisten Orte und
+      Flüge liegen — alles im Umkreis von 20 km um den dichtesten Punkt. Einzelne
+      weit entfernte Orte ziehen die Karte so nicht mehr weit hinaus.
+   Alle Orte auf einmal holt weiterhin der Knopf mit der Kartennadel. */
+const KARTE_BLICK = 'wolkenatlas-karte';
+const HEIMAT_KM = 20;
+const kmZwischen = (a, b) => {
+  const dy = (a.lat - b.lat) * 111.2;
+  const dx = (a.lng - b.lng) * 111.2 * Math.cos((a.lat + b.lat) / 2 * Math.PI / 180);
+  return Math.hypot(dx, dy);
+};
+function heimatOrte(liste){
+  let best = liste[0], bestWert = -1;
+  liste.forEach(p => {
+    const wert = liste.reduce((t, q) => t + (kmZwischen(p, q) <= HEIMAT_KM ? 1 + fluegeAn(q.id) : 0), 0);
+    if (wert > bestWert){ bestWert = wert; best = p; }
+  });
+  return liste.filter(q => kmZwischen(best, q) <= HEIMAT_KM);
+}
+function ersteAnsicht(){
+  if (!map || map.getSize().x < 60) return;      /* Karte gerade nicht sichtbar */
+  try {
+    const b = JSON.parse(localStorage.getItem(KARTE_BLICK) || 'null');
+    if (b && Array.isArray(b.c) && b.z){ map.setView(b.c, b.z, {animate:false}); kartePasst = true; return; }
+  } catch(e){ /* nichts gemerkt — dann das Heimatgebiet */ }
+  const liste = sichtbareOrte();
+  if (!liste.length) return;
+  const heim = heimatOrte(liste);
+  if (heim.length === 1) map.setView([heim[0].lat, heim[0].lng], 12, {animate:false});
+  else map.fitBounds(L.latLngBounds(heim.map(p => [p.lat, p.lng])), {padding:[40,40], maxZoom:13, animate:false});
+  kartePasst = true;
+}
+function merkeAnsicht(){
+  if (!kartePasst || !map || map.getSize().x < 60) return;
+  const c = map.getCenter();
+  try { localStorage.setItem(KARTE_BLICK,
+    JSON.stringify({c:[+c.lat.toFixed(5), +c.lng.toFixed(5)], z:map.getZoom()})); } catch(e){}
+}
+
+/* Die Karte füllt den Bildschirm nach unten aus. Darunter bleibt am PC Platz
+   für die Legende (und die rosa Hinweiszeile beim Setzen eines Orts), am Handy
+   für die Reiter-Leiste. */
+function kartenHoehe(){
+  const m = document.getElementById('map');
+  if (!m || !document.getElementById('v-orte').classList.contains('on') || imVollbild()) return;
+  const handy = window.matchMedia('(max-width:640px)').matches;
+  /* In der Listenansicht ist die Karte versteckt — dann misst die Liste. */
+  const bezug = ansicht === 'liste' ? document.getElementById('ortliste') : m;
+  const oben = bezug.getBoundingClientRect().top + window.scrollY;
+  const hint = document.getElementById('hint');
+  const hinweis = hint.style.display === 'none' ? 0 : hint.offsetHeight;
+  const unten = handy ? document.getElementById('nav').offsetHeight + hinweis + 6
+                      : document.getElementById('legend').offsetHeight + hinweis + 22;
+  const h = Math.max(handy ? 360 : 460, Math.round(window.innerHeight - oben - unten));
+  document.getElementById('mapwrap').style.setProperty('--kh', h + 'px');
+  if (map) map.invalidateSize();
+}
+window.addEventListener('resize', kartenHoehe);
+
 function addAlleZeigenKnopf(){
   const Knopf = L.Control.extend({
     options: {position:'bottomright'},
@@ -1726,13 +2110,26 @@ function addAlleZeigenKnopf(){
 
 /* „Ort hinzufügen“ oben rechts in der Karte. Während ein Ort gesetzt wird,
    heißt der Knopf „Abbrechen“ und ist rot. */
+/* Der Knopf „Ort hinzufügen“: am PC mit Text, am Handy ein runder Knopf mit +
+   (beim Setzen ein ×), damit er weniger von der Karte verdeckt. */
+function armBeschriftung(b, an){
+  /* Nur die Texte tauschen, nicht den Inhalt neu bauen: sonst hinge das angeklickte
+     Stück mitten im Klick nicht mehr am Knopf, und die Karte hielte den Klick für
+     ihren eigenen — der Ort würde gleich dort gesetzt. */
+  if (!b.querySelector('.armtext')) b.innerHTML =
+    '<span class="armzeichen" aria-hidden="true"></span><span class="armtext"></span>';
+  b.querySelector('.armzeichen').textContent = an ? '×' : '+';
+  b.querySelector('.armtext').textContent = an ? 'Abbrechen' : 'Ort hinzufügen';
+  b.title = an ? 'Abbrechen' : 'Ort hinzufügen';
+  b.setAttribute('aria-label', b.title);
+}
 function addOrtKnopf(){
   const Knopf = L.Control.extend({
     options: {position:'topright'},
     onAdd(){
       const b = L.DomUtil.create('button', 'armknopf');
       b.type = 'button'; b.id = 'armbtn';
-      b.textContent = 'Ort hinzufügen';
+      armBeschriftung(b, false);
       L.DomEvent.disableClickPropagation(b);
       L.DomEvent.on(b, 'click', () => toggleArm());
       return b;
@@ -1879,6 +2276,10 @@ function schalteGelaende(modus){
     gelLayer[modus].addTo(map);
   } else if (gelLayer[modus]) map.removeLayer(gelLayer[modus]);
   zeichneGelLegende();
+  /* Am Handy gibt es kein Darüberfahren mit der Maus — darum sagt eine kurze
+     Meldung, was der Knopf gerade getan hat. */
+  toast(GELNAME[modus] + (gelAn[modus] ? ' eingeblendet' : ' ausgeblendet')
+    + (gelAn[modus] && map.getZoom() < GEL_MINZOOM ? ' — näher heranzoomen, um sie zu sehen.' : '.'));
 }
 
 /* Kleine Windrose in den Farben der Ausrichtung, als Legende. Nur N, O, S und W
@@ -2037,7 +2438,7 @@ function nachVollbild(){
     a.title = t; a.setAttribute('aria-label', t);
   }
   /* Leaflet muss erfahren, dass die Karte jetzt anders groß ist. */
-  setTimeout(() => { if (map) map.invalidateSize(); }, 150);
+  setTimeout(() => { if (map){ kartenHoehe(); map.invalidateSize(); } }, 150);
 }
 
 /* ---------- Windrose ----------
@@ -2131,14 +2532,14 @@ function syncExtraFelder(){
 function syncForm(){ syncRose(); syncExtraFelder(); }
 
 /* ---------- Filter über den Orten ---------- */
-const filterAn = () => F.typen.length < ALLETYPEN.length
+const filterAn = () => artenGeaendert()
                     || F.min !== '' || F.max !== '' || F.log !== 'alle' || F.dirs.length > 0;
 
 function passtFilter(p){
   const n = fluegeAn(p.id);
   /* Art des Orts — nur die angewählten Arten bleiben stehen. Eine alte Art, die
      es im Filter nicht gibt, ist nur zu sehen, solange alle Arten angewählt sind. */
-  if (F.typen.length < ALLETYPEN.length && !F.typen.includes(p.type)) return false;
+  if (ALLETYPEN.includes(p.type) && !F.typen.includes(p.type)) return false;
   if (F.log === 'mit'  && !n) return false;
   if (F.log === 'ohne' &&  n) return false;
   if (F.min !== '' || F.max !== ''){
@@ -2150,7 +2551,7 @@ function passtFilter(p){
   /* Wind: der Ort zählt, wenn dort bei *mindestens einer* der gewählten
      Richtungen gestartet werden kann. Kommt morgen Westwind, tippt man W an und
      sieht alle Startplätze, die bei West gehen. Orte ohne Startrichtung
-     (Landeplatz, Übungsgelände) fallen dabei heraus. */
+     (Landeplatz, Groundhandling) fallen dabei heraus. */
   if (F.dirs.length){
     const d = dirsIn(p.dirs);
     if (!F.dirs.some(x => d.includes(x))) return false;
@@ -2160,15 +2561,123 @@ function passtFilter(p){
 
 const sichtbareOrte = () => S.places.filter(passtFilter);
 
+/* ══════════ ORTE ALS LISTE ══════════
+   Neben der Karte gibt es die Liste: dieselben Orte (der Filter gilt auch hier),
+   sortierbar nach Name, Anzahl Flüge, Höhe oder Entfernung zu dir. Ein Tipp auf
+   einen Ort springt zur Karte und öffnet sein Infofeld. Den Standort fragt der
+   Browser erst, wenn „Entfernung“ gewählt wird — und nur dann. */
+let ansicht = 'karte', olSort = 'name', meinOrt = null;
+
+window.setAnsicht = a => {
+  if (a === ansicht) return;
+  if (a === 'liste' && (armed || editId)){
+    toast('Erst den Ort fertig anlegen oder abbrechen.'); return; }
+  ansicht = a;
+  if (a === 'liste') closePlaceInfo();
+  document.querySelectorAll('#o-ansicht button').forEach(b =>
+    b.setAttribute('aria-pressed', b.dataset.ansicht === a ? 'true' : 'false'));
+  document.getElementById('mapwrap').classList.toggle('alsliste', a === 'liste');
+  document.getElementById('ortliste').hidden = a !== 'liste';
+  if (a === 'liste') zeichneListe();
+  else setTimeout(() => { kartenHoehe(); if (map) map.invalidateSize(); fadenkreuz(); }, 30);
+};
+
+function zeichneListe(){
+  const liste = sichtbareOrte();
+  const h = p => { const m = hoeheOrt(p); return Number.isFinite(m) ? m : -1; };
+  const weg = p => meinOrt ? kmZwischen(meinOrt, p) : 0;
+  const sortiert = [...liste].sort(
+      olSort === 'fluege' ? (a, b) => fluegeAn(b.id) - fluegeAn(a.id) || a.name.localeCompare(b.name, 'de')
+    : olSort === 'hoehe'  ? (a, b) => h(b) - h(a)
+    : olSort === 'weg' && meinOrt ? (a, b) => weg(a) - weg(b)
+    : (a, b) => a.name.localeCompare(b.name, 'de'));
+  document.querySelectorAll('#ol-sort button').forEach(b =>
+    b.setAttribute('aria-pressed', b.dataset.sort === olSort ? 'true' : 'false'));
+  const zeichen = p => family(p) ? herzSVG(farbeVon(p), {h:22})
+    : alpin(p) ? karabinerSVG(farbeVon(p), {h:24}) : ortSVG(p);
+  document.getElementById('ol-eintraege').innerHTML = sortiert.length ? sortiert.map(p => {
+    const n = fluegeAn(p.id);
+    const meta = [TYPEN[p.type], hoeheTxtOrt(p),
+      n ? (n === 1 ? '1 Flug' : n + ' Flüge') : ohneFlug(p) ? '' : 'noch kein Flug',
+      dirTxt(p.dirs) ? 'Start bei ' + dirTxt(p.dirs) : ''].filter(Boolean).join(' · ');
+    const rechts = meinOrt && olSort === 'weg' ? Math.round(weg(p)).toLocaleString('de-DE') + ' km'
+      : olSort === 'fluege' ? String(n) : '';
+    return `<li><button type="button" onclick="ortAusListe('${p.id}')">
+      <span class="olzeichen">${zeichen(p)}</span>
+      <span class="oltext"><b>${esc(p.name)}</b><small>${esc(meta)}</small></span>
+      ${rechts ? `<span class="olrechts">${rechts}</span>` : ''}</button></li>`;
+  }).join('') : '<li class="olleer">Kein Ort passt zum Filter.</li>';
+}
+
+function initListe(){
+  document.getElementById('o-ansicht').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (b) setAnsicht(b.dataset.ansicht);
+  });
+  document.getElementById('ol-sort').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.sort !== 'weg'){ olSort = b.dataset.sort; return zeichneListe(); }
+    if (!navigator.geolocation){ toast('Dieser Browser kann den Standort nicht bestimmen.', true); return; }
+    b.textContent = 'Standort …';
+    navigator.geolocation.getCurrentPosition(pos => {
+      meinOrt = {lat: pos.coords.latitude, lng: pos.coords.longitude};
+      b.textContent = 'Entfernung'; olSort = 'weg'; zeichneListe();
+    }, () => {
+      b.textContent = 'Entfernung';
+      toast('Standort nicht verfügbar — bitte im Browser erlauben.', true);
+    }, {enableHighAccuracy:false, timeout:10000, maximumAge:300000});
+  });
+}
+
+window.ortAusListe = id => {
+  setAnsicht('karte');
+  setTimeout(() => zeigeOrt(id), 60);
+};
+
+/* Die Legende: Farbe = Art, gestrichelt = noch kein Flug. Dieselben Einträge
+   stehen am PC unter der Karte und am Handy im „?“-Feld in der Karte. */
+function legendeHTML(){
+  const punkt = (f, offen) => `<i class="dot${offen ? ' offen' : ''}" style="color:${f}"></i>`;
+  return `<span class="legitem">${punkt(COLOR.start)} Startplatz</span>`
+    + `<span class="legitem">${punkt(COLOR.land)} Landeplatz</span>`
+    + `<span class="legitem">${punkt(COLOR.ground)} Groundhandling</span>`
+    + `<span class="legitem"><span class="kara">${karabinerSVG(COLOR.alpin, {h:15, rand:false})}</span> Alpin</span>`
+    + `<span class="legitem"><span class="kara">${herzSVG(COLOR.family, {h:15, rand:false})}</span> Family Spot</span>`
+    + '<span class="legsep" aria-hidden="true"></span>'
+    + `<span class="legitem">${punkt('#55667A', true)} gestrichelt = noch kein Flug</span>`;
+}
+
+/* Am Handy: die Legende als kleiner „?“-Knopf unten links in der Karte.
+   Ein Tipp klappt sie auf, ein zweiter (oder das ×) wieder zu. */
+function addLegendeKnopf(){
+  const Knopf = L.Control.extend({
+    options: {position:'bottomleft'},
+    onAdd(){
+      const box = L.DomUtil.create('div', 'legknopf');
+      box.innerHTML = '<button type="button" class="legauf" aria-expanded="false" '
+        + 'aria-label="Legende zeigen" title="Legende">?</button>'
+        + '<div class="legbox" hidden><button type="button" class="legzu" aria-label="Legende schließen">×</button>'
+        + legendeHTML() + '</div>';
+      L.DomEvent.disableClickPropagation(box);
+      L.DomEvent.disableScrollPropagation(box);
+      const auf = box.querySelector('.legauf'), feld = box.querySelector('.legbox');
+      const schalte = an => { feld.hidden = !an; auf.hidden = an; auf.setAttribute('aria-expanded', an); };
+      auf.addEventListener('click', () => schalte(true));
+      box.querySelector('.legzu').addEventListener('click', () => schalte(false));
+      return box;
+    }
+  });
+  map.addControl(new Knopf());
+}
+
 function initFilter(){
-  document.getElementById('leg-alpin').innerHTML = karabinerSVG(COLOR.alpin, {h:15, rand:false});
+  document.getElementById('legend').innerHTML = legendeHTML();
   /* Alle / Neue / Schon geflogen — genau einer ist gewählt. */
   document.getElementById('f-log').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     F.log = b.dataset.log;
     applyFilter();
   });
-  /* Start / Landung / Übung / Alpin — jede Art lässt sich einzeln an- und abwählen. */
+  /* Start / Landung / Groundhandling / Alpin / Family — jede Art lässt sich einzeln an- und abwählen. */
   document.getElementById('f-typen').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     const t = b.dataset.typ;
@@ -2201,7 +2710,7 @@ window.applyFilter = () => {
 
 
 window.resetFilter = () => {
-  F.typen = [...ALLETYPEN];
+  F.typen = [...STANDARDTYPEN];
   F.log = 'alle';
   document.getElementById('f-text').value = '';
   schliesseVorschlag();
@@ -2330,8 +2839,8 @@ window.toggleFilter = auf => {
   if (typeof auf !== 'boolean') auf = !bar.classList.contains('auf');
   bar.classList.toggle('auf', auf);
   document.getElementById('f-kopf').setAttribute('aria-expanded', auf ? 'true' : 'false');
-  /* Die Karte wird dabei kleiner oder größer — Leaflet muss das wissen. */
-  if (map) setTimeout(() => map.invalidateSize(), 60);
+  /* Die Karte rückt dabei nach unten oder oben — Höhe neu rechnen. */
+  if (map) setTimeout(kartenHoehe, 60);
 };
 const filterOffen = () => getComputedStyle(document.getElementById('f-kopf')).display !== 'none'
                        && document.getElementById('fbar').classList.contains('auf');
@@ -2342,7 +2851,7 @@ function filterKurz(){
   const teile = [];
   if (F.dirs.length) teile.push(dirSort(F.dirs).join('/'));
   if (F.log !== 'alle') teile.push(F.log === 'ohne' ? 'neu' : 'geflogen');
-  const rest = F.min !== '' || F.max !== '' || F.typen.length < ALLETYPEN.length;
+  const rest = F.min !== '' || F.max !== '' || artenGeaendert();
   if (rest) teile.push('+');
   return teile.join(' · ');
 }
@@ -2350,6 +2859,9 @@ function filterKurz(){
 /* Kopf und Knöpfe des Filters auf den aktuellen Stand bringen. */
 function setFilterState(){
   document.getElementById('f-kurz').textContent = filterAn() ? filterKurz() : '';
+  const n = sichtbareOrte().length;
+  document.getElementById('f-zeigen').textContent =
+    n === 0 ? 'Kein Ort passt' : n === 1 ? '1 Ort zeigen' : n + ' Orte zeigen';
   document.querySelectorAll('#f-wind button').forEach(b =>
     b.setAttribute('aria-pressed', F.dirs.includes(b.dataset.dir) ? 'true' : 'false'));
   document.querySelectorAll('#f-log button').forEach(b =>
@@ -2374,25 +2886,61 @@ function armUm(){
   if (editId) endEditPlace();          /* ein offenes Bearbeiten zuerst schließen */
   armed = !armed;
   if (armed && imVollbild()) verlasseVollbild();   /* das Formular steht neben der Karte */
-  document.getElementById('armbtn').textContent = armed ? 'Abbrechen' : 'Ort hinzufügen';
+  armBeschriftung(document.getElementById('armbtn'), armed);
   document.getElementById('armbtn').classList.toggle('an', armed);
   setzeHint(armed ? 'Klick jetzt in die Karte auf den Start- oder Landeplatz — '
                   + 'oder trag rechts die Koordinaten ein.' : '');
   if (!armed) cancelPlace();
-  else {
-    /* Gleich das Formular zeigen: so lassen sich Koordinaten auch einfügen,
+  else if (handy()){
+    /* Am Handy: erst das Fadenkreuz — das Formular kommt, sobald die Stelle steht. */
+    syncForm(); placeFormLabels(); formMerken();
+  } else {
+    /* Am PC gleich das Formular zeigen: so lassen sich Koordinaten auch einfügen,
        ohne vorher in die Karte zu klicken. */
     zeigeForm(true);
     syncForm(); placeFormLabels(); formMerken();
     nameFokus();
   }
   cursorStil();
+  fadenkreuz();
+}
+
+/* Fadenkreuz und „Hier setzen“ — nur am Handy, solange ein neuer Ort noch keine
+   Stelle hat. Das Kreuz steht genau in der Mitte der Karte. */
+function fadenkreuz(){
+  const an = handy() && armed && !pending && document.getElementById('v-orte').classList.contains('on');
+  const k = document.getElementById('fadenkreuz'), bar = document.getElementById('setzbar');
+  k.hidden = !an; bar.hidden = !an;
+  if (an){
+    const m = document.getElementById('map');
+    k.style.top = (m.offsetTop + m.offsetHeight / 2) + 'px';
+  }
+}
+window.addEventListener('resize', () => { if (map) fadenkreuz(); });
+window.hierSetzen = () => {
+  const c = map.getCenter();
+  setzePending(c.lat, c.lng);
+};
+
+/* Am Handy deckt das Formular als Blatt die untere Bildschirmhälfte ab. Damit der
+   Punkt nicht darunter verschwindet, rückt die Karte ihn in die Mitte des Teils,
+   der oben noch frei ist. */
+function punktUeberBlatt(){
+  if (!handy() || !pending || !map) return;
+  const blatt = document.getElementById('placecard').getBoundingClientRect();
+  const karte = document.getElementById('map').getBoundingClientRect();
+  if (!blatt.height || blatt.top >= karte.bottom) return;
+  const ziel = (Math.max(karte.top, 0) + blatt.top) / 2;
+  const jetzt = map.latLngToContainerPoint([pending.lat, pending.lng]).y + karte.top;
+  map.panBy([0, jetzt - ziel]);
 }
 
 /* Auf dem Handy stehen Karte und Formular untereinander. Dort springt der
    Blick nicht ins Formular, sonst rutscht die Karte aus dem Bild — und genau
    die braucht man als Nächstes, um den Punkt zu setzen oder zu ziehen. */
 const schmal = () => window.matchMedia('(max-width:820px)').matches;
+/* Handy-Breite: hier gelten Fadenkreuz, Blätter von unten und große Tippflächen. */
+const handy = () => window.matchMedia('(max-width:640px)').matches;
 const nameFokus = () => { if (!schmal()) document.getElementById('p-name').focus(); };
 
 /* Die Zeile unter der Karte. Sie erscheint nur, solange etwas zu tun ist —
@@ -2402,6 +2950,7 @@ function setzeHint(text){
   h.textContent = text || '';
   h.style.display = text ? '' : 'none';
   h.classList.toggle('armed', !!text);
+  kartenHoehe();
 }
 
 /* Fadenkreuz, solange ein Ort gesetzt oder verschoben wird — sonst Zeigehand. */
@@ -2419,7 +2968,7 @@ function cursorStil(){
    Osten rechts. So ist auf einen Blick zu sehen, welcher Platz zum Wind passt,
    ohne ihn erst anzuklicken.
 
-   Orte ohne Startrichtung — Landeplätze, Übungsgelände und Startplätze, bei denen
+   Orte ohne Startrichtung — Landeplätze, Groundhandling-Plätze und Startplätze, bei denen
    noch keine Richtung eingetragen ist — bleiben der schlichte Punkt von bisher. */
 
 /* Das Symbol ist 34 × 34 Bildpunkte groß, der Ort selbst sitzt genau in der Mitte. */
@@ -2461,7 +3010,7 @@ const ortSVG = p => symbolSVG(startet(p.type) ? dirsIn(p.dirs) : [], farbeVon(p)
 /* Alpin-Orte bekommen einen HMS-Karabiner: birnenförmig, oben breit, unten schmal,
    rechts der Schnapper mit der Schraubhülse. Ein weißer Rand drumherum hält ihn
    auf jedem Kartenbild lesbar. `voll` füllt ihn leicht, solange sein Infofeld offen ist. */
-const KARAW = 20, KARAH = 26;
+const KARAH = 26;
 function karabinerSVG(farbe, opt = {}){
   const h = opt.h || KARAH, w = h * 24 / 32;
   const buegel = 'M19.8 6.2C18.4 3.2 15.6 1.8 12 1.8C6.6 1.8 2.6 4.6 3.1 9.6L4.9 22.4'
@@ -2480,37 +3029,77 @@ function karabinerSVG(farbe, opt = {}){
     + '</svg>';
 }
 
+/* Family Spots bekommen ein Herz — wie der Karabiner mit weißem Rand, und
+   leicht gefüllt, solange sein Infofeld offen ist. */
+const HERZ = 24;
+function herzSVG(farbe, opt = {}){
+  const h = opt.h || HERZ;
+  const d = 'M12 20.2C12 20.2 4.2 15.4 4.2 9.6A4.1 4.1 0 0 1 12 7.6A4.1 4.1 0 0 1 19.8 9.6C19.8 15.4 12 20.2 12 20.2Z';
+  return `<svg width="${h}" height="${h}" viewBox="0 0 24 24" aria-hidden="true">`
+    + (opt.rand === false ? '' : `<path d="${d}" fill="#fff" stroke="#fff" stroke-width="5.5" stroke-linejoin="round"/>`)
+    + `<path d="${d}" fill="${opt.voll ? farbe : '#fff'}" fill-opacity="${opt.voll ? .35 : 1}"`
+    + ` stroke="${farbe}" stroke-width="2.6" stroke-linejoin="round"/></svg>`;
+}
+
 function drawPlaces(){
   if (!layer) return;
   layer.clearLayers();
-  /* Ist ein Filter aktiv, stehen nur noch die passenden Orte in der Karte. */
-  sichtbareOrte().forEach(p => {
-    /* Der Ort, der gerade bearbeitet wird, steht unten als gestrichelter Punkt. */
-    if (editId === p.id && pending) return;
-    /* Ein Startplatz mit eingetragenen Richtungen bekommt das gezeichnete Symbol,
-       alle anderen Orte den schlichten Punkt. Ohne Eintrag im Flugbuch ist er
-       gestrichelt — der Unterschied hängt so nicht allein an der Farbe, die sich
-       von Rot nur wenig abhebt. */
-    const mitRichtung = startet(p.type) && dirsIn(p.dirs).length;
-    const punkt = (alpin(p)
-      ? L.marker([p.lat,p.lng], {keyboard:false, icon: L.divIcon({className:'',
-          iconSize:[KARAW,KARAH], iconAnchor:[KARAW/2,KARAH/2],
-          html: karabinerSVG(farbeVon(p), {voll: infoId === p.id})})})
-      : mitRichtung
-      ? L.marker([p.lat,p.lng], {keyboard:false, icon: L.divIcon({className:'',
-          iconSize:[SYMBOX,SYMBOX], iconAnchor:[SYMM,SYMM], html: ortSVG(p)})})
-      : L.circleMarker([p.lat,p.lng],
-      {radius:7, color:farbeVon(p), weight:2.5,
-       dashArray: gestrichelt(p) ? '4 3' : null,
-       fillColor: infoId === p.id ? farbeVon(p) : '#fff',
-       fillOpacity: infoId === p.id ? .35 : 1}))
+  /* Ist ein Filter aktiv, stehen nur noch die passenden Orte in der Karte.
+     Der Ort, der gerade bearbeitet wird, steht unten als gestrichelter Punkt. */
+  const orte = sichtbareOrte().filter(p => !(editId === p.id && pending));
+  /* Weit herausgezoomt rücken Orte zusammen und würden sich überdecken. Dann
+     werden nahe Orte zu einem dunklen Kreis mit ihrer Anzahl zusammengefasst;
+     ein Klick darauf zoomt hinein. Ab Zoomstufe 11 (ein Tal mit seinen Bergen
+     im Bild) steht jeder Ort für sich, damit Start und Landeplatz nicht
+     verschwinden. Der Ort mit offenem
+     Infofeld wird nie zusammengefasst. */
+  const gruppen = [];
+  const R = handy() ? 36 : 28;
+  orte.forEach(p => {
+    if (map.getZoom() >= 11 || p.id === infoId){ gruppen.push({ort:[p]}); return; }
+    const pt = map.latLngToLayerPoint([p.lat, p.lng]);
+    const g = gruppen.find(g => g.pt && g.pt.distanceTo(pt) < R);
+    if (g) g.ort.push(p); else gruppen.push({pt, ort:[p]});
+  });
+  /* Jedes Symbol sitzt mittig in einem unsichtbaren Kasten: am PC 34, am Handy
+     44 Bildpunkte groß. Der ganze Kasten nimmt den Klick an — auch wenn der
+     Finger den kleinen Kreis nicht genau trifft. Am Handy ist das Symbol selbst
+     zusätzlich etwas größer (siehe .ortsym). */
+  const T = handy() ? 44 : 34;
+  gruppen.forEach(g => {
+    if (g.ort.length > 1){
+      const n = g.ort.length;
+      const k = L.marker(L.latLngBounds(g.ort.map(p => [p.lat, p.lng])).getCenter(), {
+        keyboard:false, icon: L.divIcon({className:'ortgruppe', iconSize:[T,T], iconAnchor:[T/2,T/2],
+          html:`<span>${n}</span>`})})
+        .bindTooltip(g.ort.slice(0, 6).map(p => p.name).join(' · ') + (n > 6 ? ' …' : ''),
+          {direction:'top', offset:[0,-14]});
+      k.on('click', ev => {
+        L.DomEvent.stopPropagation(ev);
+        map.fitBounds(L.latLngBounds(g.ort.map(p => [p.lat, p.lng])), {padding:[60,60], maxZoom:15});
+      });
+      k.addTo(layer);
+      return;
+    }
+    const p = g.ort[0];
+    /* Ein Startplatz mit eingetragenen Richtungen bekommt den Fächer, Alpin-Orte
+       den Karabiner, Family Spots das Herz, alle anderen den schlichten Punkt.
+       Ohne Eintrag im Flugbuch ist das Zeichen gestrichelt. */
+    const voll = infoId === p.id;
+    const html = family(p) ? herzSVG(farbeVon(p), {voll})
+               : alpin(p)  ? karabinerSVG(farbeVon(p), {voll})
+               : ortSVG(p);
+    const punkt = L.marker([p.lat,p.lng], {keyboard:false,
+        /* Beim Anlegen und Verschieben soll der Klick bei der Karte ankommen. */
+        bubblingMouseEvents:true,
+        icon: L.divIcon({className:'ortsym', iconSize:[T,T], iconAnchor:[T/2,T/2], html})})
       /* Zeigen auf den Punkt blendet die kurze Infozeile ein,
          ein Klick öffnet das Infofeld mit allem, was zum Ort gespeichert ist. */
       .bindTooltip(p.name+' · '+TYPEN[p.type]
         + (hoeheTxtOrt(p) ? ' · '+hoeheTxtOrt(p) : '')
         + (dirTxt(p.dirs) ? ' · Start bei '+dirTxt(p.dirs) : '')
-        + (fluegeAn(p.id) || alpin(p) ? '' : ' · noch kein Flug'),
-        {direction:'top', offset: mitRichtung ? [0,-9] : alpin(p) ? [0,-11] : [0,0]});
+        + (fluegeAn(p.id) || ohneFlug(p) ? '' : ' · noch kein Flug'),
+        {direction:'top', offset:[0,-12]});
     punkt.on('click', ev => {
       /* Beim Anlegen und Verschieben gilt der Klick der Karte, nicht dem Punkt —
          so lässt sich ein Ort auch genau auf einen anderen schieben. */
@@ -2548,7 +3137,7 @@ window.editPlace = id => {
 
 function oeffneOrt(id){
   const p = S.places.find(x=>x.id===id); if (!p) return;
-  if (armed){ armed = false; document.getElementById('armbtn').textContent = 'Ort hinzufügen';
+  if (armed){ armed = false; armBeschriftung(document.getElementById('armbtn'), false);
     document.getElementById('armbtn').classList.remove('an'); }
   if (imVollbild()) verlasseVollbild();   /* das Formular steht neben der Karte */
   closePlaceInfo();
@@ -2571,11 +3160,12 @@ function oeffneOrt(id){
   show('orte');
   formMerken();
   nameFokus();
+  setTimeout(punktUeberBlatt, 150);
 }
 
 /* ---------- Nicht gespeicherte Änderungen ----------
    Beim Öffnen des Formulars wird sein Inhalt gemerkt. Wer dann weiterklickt,
-   ohne zu speichern, wird gefragt — wie in der Flugtabelle auch. */
+   ohne zu speichern, wird gefragt — wie beim Formular für Flüge auch. */
 let formStand = null;
 
 const formWerte = () => JSON.stringify({
@@ -2593,7 +3183,7 @@ const formMerken = () => { formStand = formWerte(); };
 function zeigeForm(an){
   document.getElementById('placeform').style.display = an ? 'block' : 'none';
   document.querySelector('#v-orte .cols').classList.toggle('mitform', an);
-  if (map) setTimeout(() => map.invalidateSize(), 60);
+  if (map) setTimeout(kartenHoehe, 60);
 }
 const formOffen  = () => document.getElementById('placeform').style.display !== 'none';
 const formGeaendert = () => formOffen() && formStand !== null && formWerte() !== formStand;
@@ -2632,13 +3222,27 @@ function endEditPlace(){
   cancelPlace();
 }
 
+/* Lehnt die Datenbank die Art ab (23514), kennt sie sie noch nicht — etwa
+   „Family Spot“, solange die Liste der erlaubten Arten in Supabase nicht ergänzt ist. */
+/* Ein gerade gespeicherter Ort soll nicht unsichtbar sein, nur weil seine Art im
+   Filter aus ist (etwa ein neuer Family Spot) — die Art wird dann eingeschaltet. */
+function zeigeArt(type){
+  if (ALLETYPEN.includes(type) && !F.typen.includes(type)){ F.typen.push(type); applyFilter(); }
+}
+
+function ortFehler(e, type){
+  if (e && e.code === '23514') return toast('Die Datenbank kennt die Art „' + (TYPEN[type] || type)
+    + '“ noch nicht. Wie du sie freischaltest, steht in der README unter „Später dazugekommene Felder“.', true);
+  oops(e);
+}
+
 window.savePlace = async () => {
   const name = document.getElementById('p-name').value.trim();
   const type = document.getElementById('p-type').value;
   if (!pending){ toast('Bitte zuerst in die Karte klicken.'); return; }
   if (!name){ toast('Der Ort braucht einen Namen.'); document.getElementById('p-name').focus(); return; }
 
-  /* Bei einem reinen Lande- oder Übungsgelände werden die Richtungen geleert. */
+  /* Bei einem reinen Lande- oder Groundhandling-Platz werden die Richtungen geleert. */
   const extra = HAS.dirs
     ? { dirs: startet(type) ? (dirSort(pendingDirs).join(',') || null) : null } : {};
 
@@ -2659,15 +3263,15 @@ window.savePlace = async () => {
     const schreib = async () => {
       const { error } = await sb.from('places').update({
         name, type, lat: pending.lat, lng: pending.lng, ...extra }).eq('id', editId);
-      if (error) return oops(error);
+      if (error) return ortFehler(error, type);
       formStand = null;
       endEditPlace();
-      await loadAll(); toast(name + ' geändert.');
+      zeigeArt(type); await loadAll(); toast(name + ' geändert.');
     };
     /* Warnen, wenn die neue Art nicht mehr zu den Flügen passt, die den Ort benutzen. */
     const alsStart = S.flights.filter(f=>f.start===editId && !isGH(f)).length;
     const alsLand  = S.flights.filter(f=>f.land===editId).length;
-    const passt = { start:['start'], land:['land'], ground:[], alpin:[] }[type] || [];
+    const passt = { start:['start'], land:['land'], ground:[], alpin:[], family:[] }[type] || [];
     const flg = n => n === 1 ? '1 Flug' : n + ' Flügen';
     const kaputt = [ (alsStart && !passt.includes('start')) ? 'bei '+flg(alsStart)+' als Startplatz' : '',
                      (alsLand  && !passt.includes('land'))  ? 'bei '+flg(alsLand) +' als Landeplatz'  : '' ]
@@ -2685,10 +3289,10 @@ window.savePlace = async () => {
 
   const { error } = await sb.from('places').insert({
     name, type, lat: pending.lat, lng: pending.lng, ...extra });
-  if (error) return oops(error);
+  if (error) return ortFehler(error, type);
   formStand = null;
   cancelPlace(); if (armed) armUm();
-  await loadAll(); toast(name + ' gespeichert.');
+  zeigeArt(type); await loadAll(); toast(name + ' gespeichert.');
 };
 
 window.cancelPlaceAsk = () => mitRueckfrage(() => { if (armed) armUm(); else cancelPlace(); });
@@ -2707,6 +3311,7 @@ window.cancelPlace = () => {
   pendingDirs = [];
   syncForm();
   document.getElementById('p-dirfield').style.display = 'none';
+  fadenkreuz();
   placeFormLabels();
   cursorStil();
   drawPlaces();
@@ -2719,12 +3324,31 @@ window.cancelPlace = () => {
 function placeInfoHTML(p){
   const n = fluegeAn(p.id);
   const kopf = [TYPEN[p.type], hoeheTxtOrt(p),
-                n ? (n === 1 ? '1 Flug' : n + ' Flüge') : alpin(p) ? '' : 'noch kein Flug'].filter(Boolean);
+                n ? (n === 1 ? '1 Flug' : n + ' Flüge') : ohneFlug(p) ? '' : 'noch kein Flug'].filter(Boolean);
   const dirs = dirTxt(p.dirs);
   const koord = p.lat.toFixed(5) + ', ' + p.lng.toFixed(5);
+  /* Drei Abkürzungen nach draußen bzw. ins Flugbuch. Die Links öffnen sich in
+     einem neuen Fenster (am Handy meist gleich in der passenden App). */
+  const ll = p.lat.toFixed(5) + ',' + p.lng.toFixed(5);
+  const IC = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" '
+    + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  const links = `<div class="pplinks">
+      <a class="btn small ghost" target="_blank" rel="noopener"
+        href="https://www.google.com/maps/dir/?api=1&destination=${ll}"
+        title="Route in Google Maps">${IC('<path d="M3 11.5 21 3l-8.5 18-2-7.5Z"></path>')}Hinfahren</a>
+      <a class="btn small ghost" target="_blank" rel="noopener"
+        href="https://www.windy.com/${p.lat.toFixed(3)}/${p.lng.toFixed(3)}?${p.lat.toFixed(3)},${p.lng.toFixed(3)},11"
+        title="Wind und Wetter bei Windy">${IC('<path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3M3 12h8"></path>')}Wetter</a>
+      ${ohneFlug(p) ? '' : `<button class="btn small ghost" onclick="flugAmOrt('${p.id}')"
+        title="Neuen Flug mit diesem Ort eintragen">${IC('<path d="M12 5v14M5 12h14"></path>')}Flug hier</button>`}
+    </div>`;
+  const mehr = !!p.info;
   return `<h3>${esc(p.name)}</h3>
     <p class="meta">${esc(kopf.join(' · '))}</p>
     ${dirs ? `<p class="rosezeile">Start bei ${esc(dirs)}</p>` : ''}
+    ${links}
+    <button type="button" class="ppmehrknopf" onclick="infoGanz()">${mehr ? 'Infos und Koordinaten' : 'Koordinaten'} ▾</button>
+    <div class="ppmehr">
     ${p.info ? `<p class="infotxt">${textMitLinks(p.info)}</p>` : ''}
     <div class="koordzeile"><span class="meta">${koord}</span>
       <button class="kopierbtn" onclick="kopiereKoord('${koord}', this)"
@@ -2736,8 +3360,37 @@ function placeInfoHTML(p){
         <svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M4 12.5l5.5 5.5L20 7"></path></svg>
-      </button></div>`;
+      </button></div></div>`;
 }
+
+/* Am Handy liegt das Infofeld als Blatt unten in der Karte: zuerst nur Name,
+   Art und Knöpfe; „Infos und Koordinaten“ oder ein Wisch nach oben zeigt alles,
+   ein Wisch nach unten macht es kleiner bzw. zu. */
+window.infoGanz = an => {
+  const pp = document.getElementById('placepanel');
+  pp.classList.toggle('ganz', typeof an === 'boolean' ? an : !pp.classList.contains('ganz'));
+};
+function initInfoWisch(){
+  const pp = document.getElementById('placepanel');
+  let y0 = null;
+  pp.querySelector('.pphandle').addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, {passive:true});
+  pp.querySelector('.pphandle').addEventListener('touchend', e => {
+    if (y0 === null) return;
+    const dy = e.changedTouches[0].clientY - y0; y0 = null;
+    if (Math.abs(dy) < 12) return infoGanz();              /* nur angetippt: umschalten */
+    if (dy < 0) infoGanz(true);
+    else if (pp.classList.contains('ganz')) infoGanz(false);
+    else closePlaceInfo();
+  });
+}
+
+/* „Flug hier“: das Flug-Formular mit diesem Ort öffnen — als Startplatz, als
+   Landeplatz oder (bei Groundhandling-Plätzen) als Ort fürs Groundhandling. */
+window.flugAmOrt = id => {
+  const p = S.places.find(x => x.id === id); if (!p) return;
+  const vorlage = p.type === 'land' ? {land:id} : p.type === 'ground' ? {kind:'gh', start:id} : {start:id};
+  openFlugForm(null, vorlage);
+};
 
 /* Die Koordinaten in die Zwischenablage legen — zum Einfügen in Google Maps und
    Ähnliches. Klappt der moderne Weg nicht (alter Browser, Seite nicht über
@@ -2778,6 +3431,7 @@ function kopiereAltmodisch(text){
 window.openPlaceInfo = id => {
   const p = S.places.find(x=>x.id===id); if (!p) return;
   infoId = id;
+  document.getElementById('placepanel').classList.remove('ganz');
   document.getElementById('pp-body').innerHTML = placeInfoHTML(p);
   document.getElementById('pp-edit').onclick = () => editPlace(id);
   document.getElementById('pp-del').onclick  = () => delPlace(id);
@@ -2857,7 +3511,6 @@ window.delGear = (id) => {
    Die beiden runden Knöpfe ganz rechts öffnen Reminder und Kommentar.
    Nichts ist Pflicht — was leer bleibt, bleibt leer.                       */
 
-let editMode = false, draftSeq = 0;
 const KINDDEF = 'thermik';
 
 /* Sortiert nach Datum, bei gleichem Datum nach Startzeit — neueste zuerst.
@@ -2871,7 +3524,7 @@ function kindOpts(cur){
     `<option value="${k}"${k===cur?' selected':''}>${esc(t)}</option>`).join('');
 }
 function placeOpts(which, kind, cur){
-  let list = kind === 'gh' ? S.places.filter(p => !alpin(p)) : S.places.filter(p => p.type === which);
+  let list = kind === 'gh' ? S.places.filter(p => !ohneFlug(p)) : S.places.filter(p => p.type === which);
   if (cur && !list.some(p=>p.id===cur)){
     const p = S.places.find(x=>x.id===cur); if (p) list = [p, ...list];
   }
@@ -2963,6 +3616,9 @@ function gearCell(f){
 }
 
 /* ---------- Kommentar und Reminder ---------- */
+const ICON_NOTIZ = SVG('<path d="M6.5 3.5h8l3.5 3.5v13.5h-11.5z"></path><path d="M14.5 3.5V7H18M9 11h6M9 14.5h6M9 18h4"></path>');
+const ICON_REMINDER = SVG('<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4Z"></path><path d="M10 21a2.1 2.1 0 0 0 4 0"></path>');
+const ICON_PAPIERKORB = SVG('<path d="M4.5 6.5h15M9.5 6.5V4.5h5v2M6.5 6.5l1 14h9l1-14M10 10.5v6.5M14 10.5v6.5"></path>');
 function markBtn(id, field, val){
   const rot = field === 'reminder';
   const wort = rot ? 'Reminder' : 'Kommentar';
@@ -2970,14 +3626,14 @@ function markBtn(id, field, val){
   const kurz = da ? val.trim().replace(/\s+/g,' ').slice(0,90) : '';
   return `<button class="markbtn${rot?' red':''}${da?' has':''}"
     title="${da ? esc(wort + ': ' + kurz) : wort + ' schreiben'}"
-    aria-label="${wort}" onclick="event.stopPropagation();openText('${id}','${field}')"
-    >${da ? '●' : '+'}</button>`;
+    aria-label="${wort}${da ? '' : ' schreiben'}" onclick="event.stopPropagation();openText('${id}','${field}')"
+    >${rot ? ICON_REMINDER : ICON_NOTIZ}</button>`;
 }
 const noteCell = (id, f) => `<td class="mark"><span class="stackbtn">`
   + markBtn(id, 'note', f.note) + markBtn(id, 'reminder', f.reminder) + '</span></td>';
 
 function refreshMark(tr, field, val){
-  const btn = tr.querySelector(`.markbtn[aria-label="${field==='note'?'Kommentar':'Reminder'}"]`);
+  const btn = tr.querySelector(`.markbtn[aria-label^="${field==='note'?'Kommentar':'Reminder'}"]`);
   if (btn) btn.outerHTML = markBtn(tr.dataset.id, field, val);
 }
 
@@ -2985,7 +3641,7 @@ function refreshMark(tr, field, val){
 function viewRow(f){
   return `<tr class="click" data-id="${f.id}" onclick="openDetail('${f.id}')" title="Flug ansehen">
     <td class="num">${stack(f.date ? deDate(f.date) : '', esc(f.time))}</td>
-    <td class="mid">${esc(KINDS[f.kind] || '')}</td>
+    <td>${esc(KINDS[f.kind] || '')}</td>
     ${routeCell(f)}
     ${flightCell(f)}
     ${ascCell(f)}
@@ -2994,71 +3650,70 @@ function viewRow(f){
   </tr>`;
 }
 
-function editRow(f, neu){
-  const id = neu ? f.key : f.id;
-  const gh = f.kind === 'gh';
-  const am = ascMode(f);
-  const zuFuss = am !== 'car' && am !== 'lift';
-  return `<tr data-id="${id}"${neu ? ' data-draft="1"' : ''}
-      data-note="${esc(f.note||'')}" data-rem="${esc(f.reminder||'')}">
-    <td class="stackcell">
-      <input type="date" class="c-date" value="${f.date||''}" aria-label="Datum">
-      <input type="time" class="c-time" value="${f.time||''}" aria-label="Startzeit"></td>
-    <td><select class="c-kind" aria-label="Art" onchange="kindChanged(this)">${kindOpts(f.kind)}</select></td>
-    <td class="stackcell">
-      <select class="c-start" aria-label="Startplatz">${placeOpts('start', f.kind, f.start)}</select>
-      <select class="c-land" aria-label="Landeplatz"${gh?' disabled':''}>${placeOpts('land', f.kind, f.land)}</select></td>
-    <td class="stackcell">
-      <input type="time" class="c-dur" value="${f.mins?m2t(f.mins):''}" aria-label="Flugdauer">
-      ${HAS.dist ? `<input type="text" inputmode="decimal" class="c-dist"
-        value="${f.dist ? nk(f.dist) : ''}" placeholder="km"
-        aria-label="Flugstrecke in Kilometer">` : ''}</td>
-    <td class="stackcell asccell">
-      ${HAS.asc ? `<select class="c-asc" aria-label="Aufstieg" onchange="ascChanged(this)">${ascOpts(am)}</select>` : ''}
-      <span class="zufuss"${zuFuss?'':' hidden'}>
-        <input type="number" class="c-ascm" min="0" step="10" value="${f.ascM||''}"
-          placeholder="hm" aria-label="Aufstieg Höhenmeter">
-        <input type="time" class="c-asct" value="${f.ascMin?m2t(f.ascMin):''}" aria-label="Aufstieg Dauer">
-      </span></td>
-    <td class="stackcell">
-      <select class="c-glider" aria-label="Schirm">${gearOpts('glider', f.glider, '— Schirm —')}</select>
-      <select class="c-harness" aria-label="Gurtzeug">${gearOpts('harness', f.harness, '— Gurtzeug —')}</select></td>
-    ${noteCell(id, f)}
-    <td class="mark"><button class="del" title="Flug löschen"
-      onclick="${neu ? `dropDraft('${id}')` : `askDelete('${id}')`}">×</button></td>
-  </tr>`;
-}
-
 /* Groundhandling hat nur einen Ort — dann bleibt die Zeile Landeplatz leer. */
 window.kindChanged = sel => {
-  const tr = sel.closest('tr'), kind = sel.value;
-  const st = tr.querySelector('.c-start'), la = tr.querySelector('.c-land');
-  const sv = st.value, lv = kind === 'gh' ? '' : la.value;
+  const box = sel.closest('[data-id]'), kind = sel.value, gh = kind === 'gh';
+  const st = box.querySelector('.c-start'), la = box.querySelector('.c-land');
+  const sv = st.value, lv = gh ? '' : la.value;
   st.innerHTML = placeOpts('start', kind, sv);
   la.innerHTML = placeOpts('land', kind, lv);
-  la.disabled = kind === 'gh';
+  la.disabled = gh;
+  /* Im Formular: bei Groundhandling heißt das Feld „Ort“, der Landeplatz fällt weg. */
+  const lf = box.querySelector('.ff-land'); if (lf) lf.hidden = gh;
+  const sl = box.querySelector('.ff-startlbl'); if (sl) sl.textContent = gh ? 'Ort' : 'Startplatz';
 };
 
 /* Höhenmeter und Aufstiegsdauer gibt es nur zu Fuß. */
 window.ascChanged = sel => {
-  const box = sel.closest('td').querySelector('.zufuss');
+  const box = sel.closest('[data-id]').querySelector('.zufuss');
   box.hidden = sel.value === 'car' || sel.value === 'lift';
 };
 
 function renderTable(){
   const el = document.getElementById('flightlist');
   const rows = sortedFlights();
-  if (!rows.length && !editMode){
+  if (!rows.length){
     el.innerHTML = '<div class="empty"><b>Noch keine Flüge erfasst.</b><br>'
-      + 'Klick oben rechts auf <b>+</b> und trag den ersten ein.</div>';
+      + 'Tipp oben rechts auf <b>Flug eintragen</b> und trag den ersten ein.</div>';
     return;
   }
   const head = ['Datum','Art','Strecke','Flug','Aufstieg','Ausrüstung','Notiz']
-    .map(h=>`<th>${h}</th>`).join('') + (editMode ? '<th></th>' : '');
+    .map(h=>`<th>${h}</th>`).join('');
+  /* Beides wird gezeichnet: die Tabelle für den PC, die Kärtchen fürs Handy.
+     Welches zu sehen ist, entscheidet allein die Breite des Bildschirms. */
   el.innerHTML = `<div class="tablewrap"><table class="flights" id="flighttable">
     <thead><tr>${head}</tr></thead>
-    <tbody>${rows.map(f => editMode ? editRow(f) : viewRow(f)).join('')}</tbody></table></div>`;
+    <tbody>${rows.map(viewRow).join('')}</tbody></table></div>
+    <div class="flugkarten">${rows.map(flugKarte).join('')}</div>`;
   flugHoehe();
+}
+
+/* Ein Flug als Kärtchen (Handy): oben Datum und Notiz-Marken, dann Art und
+   Flugzeit, darunter die Strecke und klein Aufstieg, Kilometer und Schirm.
+   Ein Tipp darauf öffnet das Fenster mit allen Angaben. */
+function flugKarte(f){
+  const datum = [f.date ? deDate(f.date) : 'ohne Datum', esc(f.time)].filter(Boolean).join(' · ');
+  const marken = (f.note && f.note.trim() ? '<span class="fk-marke">Notiz</span>' : '')
+    + (f.reminder && f.reminder.trim() ? '<span class="fk-marke rem">Reminder</span>' : '');
+  const st = f.start ? esc(pname(f.start)) : '';
+  const la = (!isGH(f) && f.land) ? esc(pname(f.land)) : '';
+  const weg = st && la ? `${st}<span class="pfeil">→</span>${la}` : (st || la);
+  const m = ascMode(f);
+  const auf = m ? `<span class="ascbox" title="${ASCLBL[m]}"><span class="ico">${ASCICON[m]}</span>`
+    + [m === 'foot' && f.ascM ? f.ascM.toLocaleString('de-DE') + ' hm' : '',
+       m === 'foot' && f.ascMin ? fmt(f.ascMin) + ' h' : ''].filter(Boolean).join(' · ')
+    + '</span>' : '';
+  const k = klasseOf(f.glider);
+  const meta = [auf, f.dist ? nk(f.dist) + ' km' : '',
+    f.glider ? esc(f.glider) + (k ? ' (' + esc(k) + ')' : '') : ''].filter(Boolean);
+  return `<div class="fk" role="button" tabindex="0" onclick="openDetail('${f.id}')"
+      onkeydown="if(event.key==='Enter')openDetail('${f.id}')">
+    <div class="fk-kopf"><span>${datum}</span>${marken ? `<span class="fk-marken">${marken}</span>` : ''}</div>
+    <div class="fk-mitte"><span class="fk-art">${esc(KINDS[f.kind] || '')}</span>
+      ${f.mins ? `<span class="fk-dauer">${fmt(f.mins)}<small>h</small></span>` : ''}</div>
+    ${weg ? `<div class="fk-weg">${weg}</div>` : ''}
+    ${meta.length ? `<div class="fk-meta">${meta.map(x => '<span>' + x + '</span>').join('')}</div>` : ''}
+  </div>`;
 }
 
 /* Die Flugliste rollt in sich selbst. Sie bekommt genau die Höhe, die unter der
@@ -3085,36 +3740,11 @@ function flugHoehe(){
 }
 window.addEventListener('resize', flugHoehe);
 
-/* ---------- Plus, Speichern ---------- */
-function setTools(){
-  document.getElementById('flugtitle').textContent = editMode ? 'Flüge — bearbeiten' : 'Flüge';
-  document.getElementById('tablesave').style.display   = editMode ? '' : 'none';
-  document.getElementById('tablecancel').style.display = editMode ? '' : 'none';
-  document.getElementById('edithint').style.display    = editMode ? '' : 'none';
-}
-
-window.addRow = () => {
-  if (!editMode){ editMode = true; setTools(); renderTable(); }
-  const tb = document.querySelector('#flighttable tbody');
-  if (!tb) return;
-  const neu = { key:'neu:'+(++draftSeq), date:heute(), time:'',
-                kind:KINDDEF, start:'', land:'', mins:0, dist:'', asc:'', ascM:0, ascMin:0,
-                glider:'', harness:'', note:'', reminder:'' };
-  tb.insertAdjacentHTML('afterbegin', editRow(neu, true));
-  const tr = tb.firstElementChild;
-  tr.classList.add('editing');
-  tr.scrollIntoView({behavior:'smooth', block:'center'});
-  const el = tr.querySelector('.c-time'); if (el) el.focus();
-};
-
-window.dropDraft = key => {
-  const tr = document.querySelector(`#flighttable tr[data-id="${key}"]`);
-  if (tr) tr.remove();
-};
-
 /* Liest eine Zeile so aus, wie sie in die Datenbank gehört. */
 function readRow(tr){
   const v = c => { const el = tr.querySelector('.'+c); return el ? el.value : ''; };
+  /* Dauer aus den Feldern Stunden und Minuten, in Minuten. */
+  const dauer = c => Math.max(0, Math.round((+v(c+'-h') || 0) * 60 + (+v(c+'-m') || 0)));
   const kind = v('c-kind') || KINDDEF;
   const am = HAS.asc ? v('c-asc') : '';
   /* Mit Auto oder Bahn gibt es keinen Aufstieg zu Fuß — dann bleiben Hm und Dauer leer. */
@@ -3125,9 +3755,9 @@ function readRow(tr){
     kind,
     start_place: v('c-start') || null,
     land_place:  kind === 'gh' ? null : (v('c-land') || null),
-    mins:    t2m(v('c-dur')),
+    mins:    dauer('c-dur'),
     asc_m:   mitFahrt ? 0 : (+v('c-ascm') || 0),
-    asc_min: mitFahrt ? 0 : t2m(v('c-asct')),
+    asc_min: mitFahrt ? 0 : dauer('c-asct'),
     glider:  v('c-glider')  || null,
     harness: v('c-harness') || null
   };
@@ -3143,29 +3773,6 @@ function readRow(tr){
 const blankRow = r => !r.flight_date && !r.start_time && !r.start_place && !r.land_place
   && !r.mins && !r.asc_m && !r.asc_min && !r.glider && !r.harness
   && !r.dist_km && !r.ascent;
-const sameRow = (f, r) =>
-     (f.date||'')    === (r.flight_date||'')
-  && (f.time||'')    === (r.start_time||'')
-  && f.kind          === r.kind
-  && (f.start||'')   === (r.start_place||'')
-  && (f.land||'')    === (r.land_place||'')
-  && (f.mins||0)     === r.mins
-  && (f.ascM||0)     === r.asc_m
-  && (f.ascMin||0)   === r.asc_min
-  && (f.glider||'')  === (r.glider||'')
-  && (f.harness||'') === (r.harness||'')
-  && (!HAS.dist || (f.dist||'') === (r.dist_km ?? ''))
-  && (!HAS.asc  || (f.asc||'')  === (r.ascent || ''));
-
-function pendingChanges(){
-  return [...document.querySelectorAll('#flighttable tr[data-id]')].some(tr => {
-    const r = readRow(tr);
-    if (tr.dataset.draft) return !blankRow(r) || !!tr.dataset.note || !!tr.dataset.rem;
-    const f = S.flights.find(x=>x.id===tr.dataset.id);
-    return f && !sameRow(f, r);
-  });
-}
-
 function dbErr(e){
   /* 23514 = die Datenbank erlaubt für `kind` diesen Wert noch nicht (z. B. Wettkampf). */
   if (e && (e.code === '23514' || e.code === '22P02')) return toast(
@@ -3178,64 +3785,112 @@ function dbErr(e){
   oops(e);
 }
 
-window.saveTable = async () => {
-  const btn = document.getElementById('tablesave');
-  const neu = [], geaendert = [];
-  for (const tr of document.querySelectorAll('#flighttable tr[data-id]')){
-    const r = readRow(tr);
-    if (tr.dataset.draft){
-      const leer = blankRow(r) && !tr.dataset.note && !tr.dataset.rem;
-      if (leer) continue;
-      r.note     = tr.dataset.note || null;
-      r.reminder = tr.dataset.rem  || null;
-      neu.push(r);
-    } else {
-      const f = S.flights.find(x=>x.id===tr.dataset.id);
-      if (f && !sameRow(f, r)) geaendert.push({id:f.id, r});
-    }
-  }
-  if (!neu.length && !geaendert.length){ endEdit(); toast('Nichts geändert.'); return; }
-  btn.disabled = true;
-  try {
-    for (const u of geaendert){
-      const { error } = await sb.from('flights').update(u.r).eq('id', u.id);
-      if (error) throw error;
-    }
-    if (neu.length){
-      const { error } = await sb.from('flights').insert(neu);
-      if (error) throw error;
-    }
-  } catch(e){ btn.disabled = false; return dbErr(e); }
-  btn.disabled = false;
-  editMode = false; setTools();
-  await loadAll();
-  const teile = [];
-  if (neu.length)       teile.push(neu.length + (neu.length===1 ? ' Flug neu' : ' Flüge neu'));
-  if (geaendert.length) teile.push(geaendert.length + ' geändert');
-  toast(teile.join(', ') + '.');
+/* ---------- Formular: Flug eintragen oder ändern ----------
+   Alle Angaben untereinander, mit Beschriftung — auf dem Handy über den ganzen
+   Bildschirm. Neue Flüge kommen über „Flug eintragen“, bestehende über
+   „Bearbeiten“ im Fenster des Flugs. Die Felder tragen dieselben Namen
+   (c-date, c-kind …) wie früher die Zellen der Tabelle, darum liest `readRow`
+   sie unverändert aus. */
+let ffCtx = null;   /* { id: null bei neuem Flug, stand: Inhalt beim Öffnen } */
+
+const ffBox = () => document.getElementById('ff-box');
+const ffWerte = () => JSON.stringify([readRow(ffBox()),
+  document.getElementById('ff-note').value.trim(), document.getElementById('ff-rem').value.trim()]);
+
+/* Eine Dauer als zwei Zahlenfelder: Stunden und Minuten. Wer lieber nur Minuten
+   tippt (etwa 90), darf das — gerechnet wird Stunden × 60 + Minuten. */
+function dauerFelder(id, cls, mins){
+  const h = mins ? Math.floor(mins/60) : '', m = mins ? mins % 60 : '';
+  return `<span class="dauer">
+    <input type="number" id="${id}" class="${cls}-h" min="0" step="1" inputmode="numeric"
+      placeholder="0" value="${h}" aria-label="Stunden"><span class="dz">Std</span>
+    <input type="number" class="${cls}-m" min="0" step="1" inputmode="numeric"
+      placeholder="0" value="${m}" aria-label="Minuten"><span class="dz">Min</span></span>`;
+}
+
+function flugFormHTML(f){
+  const gh = f.kind === 'gh';
+  const am = ascMode(f);
+  const zuFuss = am !== 'car' && am !== 'lift';
+  const feld = (id, text, inhalt, klasse, versteckt) =>
+    `<div class="field ${klasse||''}"${versteckt ? ' hidden' : ''}><label for="${id}">${text}</label>${inhalt}</div>`;
+  return `<div id="ff-box" data-id="${f.id || 'neu'}">
+    <div class="pair">
+      ${feld('ff-date', 'Datum', `<input type="date" id="ff-date" class="c-date" value="${f.date||''}">`)}
+      ${feld('ff-time', 'Startzeit', `<input type="time" id="ff-time" class="c-time" value="${f.time||''}">`)}
+    </div>
+    ${feld('ff-kind', 'Art', `<select id="ff-kind" class="c-kind" onchange="kindChanged(this)">${kindOpts(f.kind)}</select>`)}
+    <div class="field"><label for="ff-start" class="ff-startlbl">${gh ? 'Ort' : 'Startplatz'}</label>
+      <select id="ff-start" class="c-start">${placeOpts('start', f.kind, f.start)}</select></div>
+    ${feld('ff-land', 'Landeplatz', `<select id="ff-land" class="c-land"${gh?' disabled':''}>${placeOpts('land', f.kind, f.land)}</select>`,
+      'ff-land', gh)}
+    <div class="pair">
+      ${feld('ff-dur', 'Flugdauer', dauerFelder('ff-dur', 'c-dur', f.mins))}
+      ${HAS.dist ? feld('ff-dist', 'Strecke <span class="opt">km</span>',
+        `<input type="text" inputmode="decimal" id="ff-dist" class="c-dist" value="${f.dist ? nk(f.dist) : ''}" placeholder="z. B. 12,5">`) : '<div></div>'}
+    </div>
+    ${HAS.asc ? feld('ff-asc', 'Aufstieg', `<select id="ff-asc" class="c-asc" onchange="ascChanged(this)">${ascOpts(am)}</select>`) : ''}
+    <div class="pair zufuss"${zuFuss?'':' hidden'}>
+      ${feld('ff-ascm', 'Höhenmeter <span class="opt">zu Fuß</span>',
+        `<input type="number" id="ff-ascm" class="c-ascm" min="0" step="10" inputmode="numeric" value="${f.ascM||''}">`)}
+      ${feld('ff-asct', 'Aufstiegsdauer', dauerFelder('ff-asct', 'c-asct', f.ascMin))}
+    </div>
+    ${feld('ff-glider', 'Schirm', `<select id="ff-glider" class="c-glider">${gearOpts('glider', f.glider, '— kein Schirm —')}</select>`)}
+    ${feld('ff-harness', 'Gurtzeug', `<select id="ff-harness" class="c-harness">${gearOpts('harness', f.harness, '— kein Gurtzeug —')}</select>`)}
+    ${feld('ff-note', 'Kommentar', `<textarea id="ff-note" placeholder="Bedingungen, Besonderheiten, wie war der Tag …">${esc(f.note||'')}</textarea>`)}
+    ${feld('ff-rem', 'Reminder', `<textarea id="ff-rem" class="ffrem" placeholder="Was nimmst du aus diesem Flug mit?">${esc(f.reminder||'')}</textarea>`)}
+    <p class="note ffhinweis">Kein Feld ist Pflicht — was du leer lässt, bleibt leer und lässt sich später ergänzen.</p>
+  </div>`;
+}
+
+window.openFlugForm = (id, vorlage) => {
+  const alt = id ? S.flights.find(x=>x.id===id) : null;
+  if (id && !alt) return;
+  /* `vorlage` füllt bei einem neuen Flug schon etwas aus, z. B. den Startplatz. */
+  const f = alt || { id:null, date:heute(), time:'', kind:KINDDEF, start:'', land:'', mins:0,
+    dist:'', asc:'', ascM:0, ascMin:0, glider:'', harness:'', note:'', reminder:'', ...(vorlage || {}) };
+  document.getElementById('ff-title').firstChild.textContent = alt ? 'Flug bearbeiten' : 'Neuer Flug';
+  document.getElementById('ff-body').innerHTML = flugFormHTML(f);
+  document.getElementById('ff-save').disabled = false;
+  document.getElementById('flugform').classList.add('on');
+  document.querySelector('#flugform .modal').scrollTop = 0;
+  ffCtx = { id: alt ? alt.id : null, stand: ffWerte() };
+  /* Am PC gleich ins erste Feld; am Handy nicht, sonst springt die Tastatur auf. */
+  if (!schmal()) document.getElementById(alt ? 'ff-date' : 'ff-time').focus();
 };
 
-function endEdit(){ editMode = false; setTools(); renderTable(); }
+function ffZu(){ document.getElementById('flugform').classList.remove('on'); ffCtx = null; }
 
-window.cancelEdit = () => {
-  if (pendingChanges()){
+window.closeFlugForm = () => {
+  if (ffCtx && ffWerte() !== ffCtx.stand){
     ask('Alles, was du gerade eingetippt und noch nicht gespeichert hast, geht verloren.',
-        () => { closeConfirm(); endEdit(); }, 'Änderungen verwerfen?', 'Ja, verwerfen');
+        () => { closeConfirm(); ffZu(); }, 'Änderungen verwerfen?', 'Ja, verwerfen');
     return;
   }
-  endEdit();
+  ffZu();
 };
 
-/* Aus dem Detailfenster heraus: Tabelle in den Bearbeiten-Zustand und zur Zeile springen. */
-window.editFlight = id => {
-  closeDetail(); show('flug');
-  if (!editMode){ editMode = true; setTools(); renderTable(); }
-  const tr = document.querySelector(`#flighttable tr[data-id="${id}"]`);
-  if (!tr) return;
-  tr.classList.add('editing');
-  tr.scrollIntoView({behavior:'smooth', block:'center'});
-  const el = tr.querySelector('.c-date'); if (el) el.focus();
+window.saveFlugForm = async () => {
+  if (!ffCtx) return;
+  const r = readRow(ffBox());
+  r.note     = document.getElementById('ff-note').value.trim() || null;
+  r.reminder = document.getElementById('ff-rem').value.trim()  || null;
+  const neu = !ffCtx.id;
+  if (neu && blankRow(r) && !r.note && !r.reminder){ toast('Noch nichts eingetragen.'); return; }
+  if (!neu && ffWerte() === ffCtx.stand){ ffZu(); toast('Nichts geändert.'); return; }
+  const btn = document.getElementById('ff-save');
+  btn.disabled = true;
+  const { error } = neu ? await sb.from('flights').insert(r)
+                        : await sb.from('flights').update(r).eq('id', ffCtx.id);
+  btn.disabled = false;
+  if (error) return dbErr(error);
+  ffZu();
+  await loadAll();
+  toast(neu ? 'Flug gespeichert.' : 'Flug geändert.');
 };
+
+/* Aus dem Detailfenster heraus: das Formular mit diesem Flug öffnen. */
+window.editFlight = id => { closeDetail(); openFlugForm(id); };
 
 /* ---------- Kommentar und Reminder ---------- */
 let textCtx = null;
@@ -3366,6 +4021,9 @@ window.askDelete = id => {
    Höhen aus dem Netz eingetroffen sind. */
 function renderPlaceList(){
   setFilterState();
+  const n = sichtbareOrte().length;
+  document.getElementById('o-zahl').textContent = n === 1 ? '1 Ort' : n + ' Orte';
+  if (ansicht === 'liste') zeichneListe();
   const leer = !S.places.length
     ? 'Noch keine Orte. Klick auf „Ort hinzufügen“ und dann in die Karte.'
     : !sichtbareOrte().length ? 'Kein Ort passt zum Filter. Stell ihn anders ein oder setz ihn zurück.' : '';
@@ -3397,7 +4055,6 @@ function renderAll(){
     : 'Start- und Landeplätze legst du unter „Orte“ auf der Karte an.';
 
   renderTable();
-  setTools();
 
   const fehlt = [HAS.dist ? '' : 'Flugstrecke',
                  HAS.asc ? '' : 'Aufstiegsart (Auto, Bahn, zu Fuß)',
@@ -3428,7 +4085,8 @@ function renderAll(){
             onchange="setKlasse('${g.id}', this.value)">${klasseOpts(g.gclass)}</select></td>` : ''}
           <td class="num">${used.length}</td>
           <td class="num"><b>${fmt(used.reduce((t,f)=>t+(f.mins||0),0))}</b></td>
-          <td style="text-align:right"><button class="del" title="Löschen" onclick="delGear('${g.id}')">×</button></td>
+          <td class="delzelle"><button class="del" title="${esc(g.name)} löschen"
+            aria-label="${esc(g.name)} löschen" onclick="delGear('${g.id}')">${ICON_PAPIERKORB}</button></td>
         </tr>`;}).join('')}</table>`
       : '<div class="empty">Noch nichts angelegt.</div>';
   };
@@ -3549,7 +4207,7 @@ function renderStats(){
     return Object.entries(m).sort((a,b) => b[1].n - a[1].n || b[1].min - a[1].min);
   };
   const block = (title, rows) => rows.length ? `
-    <h3 style="font-family:var(--mono);font-size:10px;letter-spacing:.13em;text-transform:uppercase;
+    <h3 style="font-family:var(--mono);font-size:11px;letter-spacing:.13em;text-transform:uppercase;
       color:var(--muted);margin:0 0 7px;font-weight:400">${title}</h3>
     <table style="margin-bottom:20px">${rows.map(([k,v])=>`<tr><td>${esc(k)}</td>
       <td class="num" style="text-align:right;color:var(--muted)">${v.n}×</td>
@@ -3842,6 +4500,8 @@ document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (document.getElementById('confirm').classList.contains('on')) closeConfirm();
   else if (document.getElementById('textbox').classList.contains('on')) closeText();
+  else if (document.getElementById('flugform').classList.contains('on')) closeFlugForm();
+  else if (document.getElementById('nav').classList.contains('mehr-auf')) toggleMehr(false);
   else if (document.getElementById('detail').classList.contains('on')) closeDetail();
   else if (infoId) closePlaceInfo();
   else if (filterOffen()) toggleFilter(false);

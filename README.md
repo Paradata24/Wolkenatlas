@@ -2,7 +2,7 @@
 
 Persönliches digitales Flugbuch für Gleitschirmflüge. Läuft auf PC und Handy — im Browser
 und als App auf dem Home-Bildschirm (siehe „Web-App „Wolkenatlas““).
-Repository: `paradata24/wolkenatlas` · Stand dieser Beschreibung: November 2026.
+Repository: `paradata24/wolkenatlas` · Stand dieser Beschreibung: Dezember 2026.
 
 Bis November 2026 hieß die Seite „Flugbuch“. Der Name **Wolkenatlas** steht seither im
 Titel, in der Kopfzeile, auf der Anmeldeseite und unter dem App-Symbol. Im Text der Seite
@@ -32,13 +32,21 @@ Darum gilt im Chat:
 
 | Reiter | wofür |
 | --- | --- |
-| **Flüge** | Kennzahlen oben, darunter die Tabelle aller Flüge — zugleich das Eingabeformular |
-| **Orte** | Karte mit allen Start-, Lande- und Übungsplätzen und Alpin-Orten, mit Filter und Geländefarben |
+| **Flüge** | Kennzahlen oben, darunter alle Flüge (am PC als Tabelle, am Handy als Kärtchen); „Flug eintragen“ öffnet das Formular |
+| **Orte** | Karte mit allen Start-, Lande- und Groundhandling-Plätzen, Alpin-Orten und Family Spots, mit Filter und Geländefarben |
 | **S.o.S.** | Stay or Start: Ampel-Check für Hike & Fly, liegt nur im Handy und geht auch ohne Netz |
 | **Reminder** | alle Kommentare und Reminder zu den Flügen, wie ein Tagebuch |
 | **Ausrüstung** | Schirme (mit Klasse) und Gurtzeuge, mit Anzahl Flüge und Flugzeit |
 | **Statistik** | Säulenbild pro Monat und Auswertung nach Art, Ort und Ausrüstung |
 | **Sicherung** | komplettes Flugbuch als JSON herunterladen und wieder einlesen; CSV für Excel |
+
+**Am PC** stehen alle sieben Reiter als Text oben rechts in der Kopfzeile. **Am Handy**
+(Bildschirm bis 640 Pixel breit) wandern sie als **Leiste an den unteren Rand**, mit Symbol
+und kurzem Namen: *Flüge*, *Orte*, *S.o.S.*, *Reminder* und *Mehr*. Unter **Mehr** klappt
+ein kleines Menü mit *Ausrüstung*, *Statistik* und *Sicherung* auf; ein Tipp daneben schließt
+es. Der gerade offene Reiter leuchtet rosa — bei den drei aus dem Menü leuchtet *Mehr*.
+Die E-Mail-Adresse neben dem Namen steht am Handy nicht mehr, um Platz zu sparen.
+Wer den Reiter wechselt, landet oben auf der neuen Seite.
 
 ## Aufbau
 
@@ -69,13 +77,13 @@ sodass jedes Konto nur eigene Zeilen sieht.
 
 **`places`** — Start- und Landeplätze
 `id, user_id, name, type, lat, lng, dirs, elev, info, created_at`
-`type`: `start` | `land` | `ground` (Übungsgelände) | `alpin` (Touren, Kletterei, Klettersteige)
+`type`: `start` | `land` | `ground` (Groundhandling-Platz; hieß bis Dezember 2026 in der Anzeige „Übungsgelände“) | `alpin` (Touren, Kletterei, Klettersteige) | `family` (Family Spot: Ausflugsziel mit der Familie)
 Frühere Versionen kannten zusätzlich `both` („Start und Landung“) und `exp` („Startplatz
 (experimentell)“). Beide Arten gibt es nicht mehr — siehe „Von ‚Start und Landung‘ zu zwei
 Punkten“ und „Experimentelle Startplätze“.
 `dirs`: mögliche Startrichtungen als Text, durch Komma getrennt — zum Beispiel `N,NO,SO`.
 Erlaubt sind die acht Richtungen `N`, `NO`, `O`, `SO`, `S`, `SW`, `W`, `NW`. Gibt es bei
-`start`; bei `land`, `ground` und `alpin` wird das Feld geleert.
+`start`; bei `land`, `ground`, `alpin` und `family` wird das Feld geleert.
 `elev`: Höhe über dem Meer in ganzen Metern. Wird nicht von Hand eingetragen, sondern
 aus `lat` und `lng` berechnet und beim Speichern mitgeschrieben (siehe „Höhe über dem Meer“).
 `info`: freier Text zum Ort — Zufahrt, Gebühren, Besonderheiten und so viele Links, wie du
@@ -91,7 +99,7 @@ alter table places drop column if exists link;
 ```
 
 Ein Ort braucht **keinen Flug**. Orte, an denen du noch nie warst, gehören ausdrücklich
-hier hinein — sie sind auf der Karte orange statt farbig.
+hier hinein — sie sind auf der Karte gestrichelt statt durchgezogen.
 
 **`gear`** — Ausrüstung
 `id, user_id, kind, name, gclass, created_at` · `kind`: `glider` | `harness`
@@ -163,15 +171,19 @@ alter table flights add constraint flights_kind_check
 
 Ohne diese Meldung ist nichts zu tun.
 
-**Art „Alpin“ bei Orten:** Die Datenbank lässt für `places.type` nur eine feste Liste von
-Werten zu. Damit Alpin-Orte gespeichert werden können, muss `alpin` darin stehen —
-einmalig im **SQL Editor**:
+**Arten „Alpin“ und „Family Spot“ bei Orten:** Die Datenbank lässt für `places.type` nur
+eine feste Liste von Werten zu. Damit Alpin-Orte und Family Spots gespeichert werden können,
+müssen `alpin` und `family` darin stehen — einmalig im **SQL Editor** (löscht keine Daten,
+es ergänzt nur die Liste der erlaubten Arten):
 
 ```sql
 alter table places drop constraint if exists places_type_check;
 alter table places add constraint places_type_check
-  check (type in ('start','land','both','ground','alpin'));
+  check (type in ('start','land','both','ground','alpin','family'));
 ```
+
+Fehlt `family` noch, sagt das Flugbuch beim Speichern eines Family Spots, dass die Datenbank
+die Art noch nicht kennt — gespeichert wird dann nichts, alles andere läuft normal.
 
 Falls das mit einer Fehlermeldung abbricht, steht vermutlich noch ein alter
 „experimenteller“ Startplatz (`exp`) in der Datenbank. Dann die App einmal öffnen — sie
@@ -210,52 +222,89 @@ Monat und zu keinem Jahr; sie zählen nur bei *Flüge insgesamt* mit. Die Beschr
 sind verschieden lang und brechen in schmalen Fenstern um; die Zahl sitzt darum immer
 unten im Feld, damit alle Zahlen auf einer Linie stehen.
 
-Darunter **eine Tabelle mit allen Flügen** — eine Zeile pro Flug.
-Damit sie kompakt bleibt, stehen zusammengehörende Angaben **übereinander** in einer Zelle
-(oben die wichtigere, darunter kleiner und grau die zweite):
+Die Kennzahlen stehen **nur in den Reitern „Flüge“ und „Statistik“**. Am Handy sind sie
+kleiner, drei nebeneinander. Im Reiter „Flüge“ zeigt das Handy davon nur **eine Zeile mit
+drei Zahlen** — *Flüge dieses Jahr*, *Flüge insgesamt*, *Flugzeit dieses Jahr* —, damit
+die Flüge gleich darunter beginnen. Alle sechs stehen am Handy im Reiter „Statistik“.
+
+Darunter **alle Flüge**, sortiert nach Datum und Startzeit, neueste zuerst; Flüge ohne
+Datum stehen ganz oben.
+
+**Am PC: eine Tabelle**, eine Zeile pro Flug. Damit sie kompakt bleibt, stehen
+zusammengehörende Angaben **übereinander** in einer Zelle (oben die wichtigere, darunter
+kleiner und grau die zweite):
 
 | Spalte | oben | darunter |
 | --- | --- | --- |
 | Datum | Datum | Startzeit |
-| Art | Art des Flugs, mittig | — |
+| Art | Art des Flugs | — |
 | Strecke | Startplatz | Landeplatz, mit `↳` davor |
 | Flug | Flugdauer | Flugstrecke in km |
 | Aufstieg | Symbol: zu Fuß, Auto oder Bahn | bei „zu Fuß“ Höhenmeter und Dauer |
 | Ausrüstung | Schirm, dahinter die Schirmklasse | Gurtzeug |
 | Notiz | Knopf für den Kommentar | roter Knopf für den Reminder |
 
-Sortiert nach Datum und Startzeit, neueste zuerst; Flüge ohne Datum stehen ganz oben.
 Fehlt eine Angabe, bleibt die Zelle leer. Lange Namen bei der Ausrüstung werden
 abgeschnitten — der ganze Name steht im Fenster, das ein Klick auf die Zeile öffnet.
 
 Die **Liste rollt in sich selbst**: Sie bekommt genau die Höhe, die unter den Kennzahlen
 noch auf den Schirm passt. Beim Blättern bleiben darum die Zahlen oben und die
 Spaltenüberschriften stehen, egal wie viele Flüge drinstehen. Auf sehr flachen Fenstern
-und auf dem Handy behält die Liste mindestens 260 Pixel Höhe — dort rollt dann auch die
-Seite selbst noch ein Stück.
+behält die Liste mindestens 260 Pixel Höhe — dort rollt dann auch die Seite selbst noch ein Stück.
+
+**Am Handy: Kärtchen** statt der breiten Tabelle, eins pro Flug, und die Liste läuft
+einfach mit der Seite. Auf jedem Kärtchen steht:
+
+- oben klein Datum und Startzeit, rechts die Marken **Notiz** (grau) und **Reminder** (rosa),
+  wenn dazu etwas geschrieben ist,
+- groß die Art des Flugs und rechts die Flugdauer,
+- die Strecke: Startplatz → Landeplatz (bei Groundhandling nur der Ort),
+- klein darunter das Aufstiegs-Symbol (bei „zu Fuß“ mit Höhenmetern und Dauer), die
+  Kilometer und der Schirm mit Klasse.
+
+Fehlt eine Angabe, fällt sie einfach weg. Ein Tipp aufs Kärtchen öffnet das Fenster mit
+allen Angaben. Welche Ansicht zu sehen ist, entscheidet allein die Breite des Bildschirms
+(bis 640 Pixel: Kärtchen).
 
 Die **Schirmklasse** wird nicht pro Flug eingetragen, sondern einmal beim Schirm im
 Reiter „Ausrüstung“. In der Flugtabelle steht sie als kleines Kürzel hinter dem
 Schirmnamen und lässt sich dort nicht ändern.
 
-Oben rechts an der Tabelle sitzt das **Plus**: Es legt oben eine leere Zeile an, in die du
-einen neuen Flug einträgst. Ein eigenes Eingabeformular gibt es nicht mehr, die Tabelle
-*ist* das Formular.
+### Flug eintragen und ändern
 
-**Einen bestehenden Flug änderst du über die Zeile selbst:** ein Klick darauf öffnet das
-Fenster mit allen Angaben, dort führt *Bearbeiten* zurück in die Tabelle und springt zu
-genau dieser Zeile. Einen eigenen Stift-Knopf über der Tabelle gibt es dafür nicht mehr.
+Oben rechts über den Flügen sitzt der Knopf **„+ Flug eintragen“**. Er öffnet ein
+**Formular**, in dem alle Angaben mit Beschriftung untereinander stehen — am Handy über den
+ganzen Bildschirm, *Speichern* bleibt dabei immer unten zu sehen. Die Felder:
 
-Sobald bearbeitet wird — durch das Plus oder über eine Zeile — werden alle Zellen zu
-Eingabefeldern, und oben rechts stehen *Speichern* und *Abbrechen*. *Abbrechen* verwirft
-alles Ungespeicherte (mit Rückfrage). In diesem Zustand steht am Zeilenende auch das
-× zum Löschen des Flugs.
+Datum (vorausgefüllt mit heute) und Startzeit · Art · Startplatz · Landeplatz ·
+Flugdauer und Strecke in km · Aufstieg · bei „zu Fuß“ Höhenmeter und
+Aufstiegsdauer · Schirm · Gurtzeug · **Kommentar** · **Reminder** (mit rosa Rand).
 
-In der Spalte **Notiz** ganz rechts stehen zwei runde Knöpfe übereinander: oben der
-**Kommentar** (in der Datenbank die Spalte `note`), darunter der **rote** für den Reminder.
-Ein Kreis mit `+` heißt leer, ein Punkt heißt: da steht schon etwas drin. Bei einem
-gespeicherten Flug wird der Text sofort gespeichert, bei einer neuen Zeile zusammen mit
-der Zeile.
+**Flugdauer und Aufstiegsdauer** werden in zwei Zahlenfelder getippt: **Std** und **Min**
+(früher war es ein Uhrzeit-Feld, das je nach Handy „12:34 AM“ zeigte). Wer lieber nur
+Minuten tippt, schreibt sie ins Feld *Min* — 90 Minuten werden zu 1:30 h.
+
+Bei **Groundhandling** heißt das Ortsfeld „Ort“ und der Landeplatz fällt weg. Bei Auto
+oder Bahn verschwinden Höhenmeter und Aufstiegsdauer. Kein Feld ist Pflicht. Ein ganz
+leeres Formular wird nicht gespeichert („Noch nichts eingetragen.“).
+
+**Einen bestehenden Flug änderst du über den Flug selbst:** ein Klick auf die Zeile (am
+Handy aufs Kärtchen) öffnet das Fenster mit allen Angaben, dort öffnet *Bearbeiten*
+dasselbe Formular mit den Angaben dieses Flugs. Gelöscht wird ein Flug im Fenster über
+*Löschen*, wie bisher mit Rückfrage.
+
+Wer im Formular etwas eingetippt hat und dann *Abbrechen*, das × oder die Esc-Taste
+drückt oder daneben klickt, wird gefragt, ob die Änderungen verworfen werden sollen.
+
+Früher war die Tabelle selbst das Eingabeformular (das Plus legte eine leere Zeile an,
+*Bearbeiten* machte alle Zellen zu Eingabefeldern). Das gibt es seit Dezember 2026 nicht
+mehr, weil es am Handy kaum zu bedienen war.
+
+In der Spalte **Notiz** der Tabelle ganz rechts stehen zwei kleine Knöpfe nebeneinander:
+das **Notizblatt** für den Kommentar (in der Datenbank die Spalte `note`) und die rosa
+**Glocke** für den Reminder. Blass mit gestricheltem Rand heißt leer, kräftig und gefüllt
+heißt: da steht schon etwas drin. Fährt man mit der Maus darüber, steht der Anfang des
+Textes da. Ein Klick darauf öffnet ein kleines Textfenster; der Text wird sofort gespeichert.
 
 Der Reiter **Reminder** ist das Tagebuch: dort stehen alle Kommentare und Reminder
 untereinander, jeweils mit Datum, Uhrzeit und Strecke darüber, neueste zuerst.
@@ -265,8 +314,10 @@ untereinander, jeweils mit Datum, Uhrzeit und Strecke darüber, neueste zuerst.
 Der Ortsteil ist die **Sammlung aller Plätze** — die geflogenen und die, die noch auf der
 Liste stehen. Er steht darum gleich hinter „Flüge“.
 
-Beim Öffnen ist **nur die Karte** zu sehen, über die ganze Breite — ohne Kennzahlenleiste
-oben und ohne Liste daneben. Über der Karte steht die Filterleiste, unter ihr die Legende. Was zu einem
+Beim Öffnen ist **die Karte** zu sehen, über die ganze Breite — ohne Kennzahlenleiste
+oben. Ganz oben in der Karte-Kachel steht der Umschalter **Karte | Liste** mit der Anzahl
+der gerade sichtbaren Orte („7 Orte“), darunter die Filterleiste, unter der Karte die
+Legende (am Handy stattdessen ein „?“ in der Karte). Was zu einem
 Ort gespeichert ist, zeigt ein **Klick auf den Punkt** (siehe „Auf einen Ort klicken“).
 Nur solange ein Ort angelegt oder bearbeitet wird, rückt **rechts das Formular** neben die
 Karte; danach ist die Karte wieder allein.
@@ -289,12 +340,27 @@ Knöpfen + und −. Kacheln gibt es bis Zoomstufe 17; eine Stufe näher geht tro
 wird die letzte Kachel vergrössert. Das ist etwas unschärfer, hilft aber beim genauen
 Setzen eines Punktes.
 
-**Der Ausschnitt bleibt, wo du ihn hingeschoben hast.** Beim ersten Öffnen zoomt die Karte
-einmal so, dass *alle* Orte hineinpassen — danach ändert ihn nur noch, wer es selbst
-verlangt:
+**Die Karte füllt den Bildschirm nach unten aus.** Am PC reicht sie bis knapp über die
+Legende, am Handy bis an die Reiter-Leiste; die Legende steht am Handy darunter und ist mit
+einem kleinen Wisch nach oben zu sehen. Die Höhe wird bei jedem Öffnen, beim Drehen des
+Handys, beim Auf- und Zuklappen des Filters und bei der rosa Hinweiszeile neu gerechnet.
+
+Am Handy fehlen die Knöpfe **+ und −**: Gezoomt wird dort mit zwei Fingern. Der
+Quellenhinweis unten rechts ist am Handy kleiner.
+
+**Wo die Karte beim Öffnen steht:**
+
+- **Hast du sie schon einmal verschoben oder gezoomt, steht sie wieder genau dort** — auch
+  nach dem Neuladen oder am nächsten Tag. Gemerkt wird das im Browser, also je Gerät.
+- **Sonst zeigt sie dein Heimatgebiet:** die Gegend, in der die meisten Orte und Flüge
+  liegen — alle Orte im Umkreis von **20 km** um den dichtesten Punkt (Orte mit vielen Flügen
+  zählen mehr). Einzelne weit entfernte Orte, etwa aus dem Urlaub, ziehen die Karte dadurch
+  nicht mehr weit hinaus.
+
+Danach ändert den Ausschnitt nur noch, wer es selbst verlangt:
 
 - der **Knopf mit der Kartennadel** (unten rechts, unter Zoom und Vollbild) holt alle gerade
-  sichtbaren Orte ins Bild.
+  sichtbaren Orte ins Bild — auch die weit entfernten.
 
 **Filtern und Suchen verändern den Ausschnitt nicht.** Es verschwinden nur die Punkte, die
 nicht mehr passen; Zoom und Mitte bleiben stehen. Liegen die Treffer außerhalb des Bildes,
@@ -302,14 +368,21 @@ holt sie der Knopf mit der Kartennadel herbei.
 
 ### Die Art des Orts
 
-Ein Ort ist **Startplatz**, **Landeplatz**, **Übungsgelände** (fürs Groundhandling) oder
-**Alpin**. Mehr Arten gibt es nicht.
+Ein Ort ist **Startplatz**, **Landeplatz**, **Groundhandling** (Platz fürs Groundhandling; hieß früher „Übungsgelände“),
+**Alpin** oder **Family Spot**. Mehr Arten gibt es nicht.
 
 **Alpin** ist für Orte ohne Fliegen — Hochtouren, Kletterei, Klettersteige. Ein Alpin-Ort
 steht in der Karte als blitzblauer HMS-Karabiner statt als Punkt, ist immer blitzblau (nie
-orange oder gestrichelt für „noch kein Flug“), hat keine Startrichtungen und erscheint bei
+gestrichelt für „noch kein Flug“), hat keine Startrichtungen und erscheint bei
 keinem Flug in der Auswahl von Start- oder Landeplatz — auch nicht beim Groundhandling.
-Im Filter über der Karte lässt er sich mit „Alpin“ ein- und ausblenden.
+Im Filter über der Karte lässt er sich mit „Alpin“ ein- und ausblenden; beim Öffnen ist er aus.
+
+**Family Spot** ist ein Ausflugsziel mit der Familie — Badesee, Spielplatz, Hütte und
+Ähnliches. Er verhält sich wie ein Alpin-Ort, nur mit eigenem Zeichen: ein **violettes Herz**
+statt eines Punkts, immer violett (nie gestrichelt), keine Startrichtungen, und
+bei keinem Flug in der Auswahl — auch nicht beim Groundhandling. Im Filter heißt der Knopf
+„Family“; beim Öffnen ist er aus. Damit er gespeichert werden kann, muss die Datenbank die Art kennen (SQL siehe
+„Später dazugekommene Felder“).
 
 Wer an einem Platz startet *und* landet, legt dafür **zwei Punkte** an — einen Startplatz
 oben und einen Landeplatz unten. Das ist genauer als ein gemeinsamer Punkt: In der Karte
@@ -350,25 +423,39 @@ alten Sicherung.
 
 ### Die Farbe der Punkte
 
-Die Farbe sagt, ob an dem Ort schon ein Flug im Flugbuch steht:
+**Eine Regel für alle Orte** (seit Dezember 2026): Die **Farbe sagt nur die Art**, und
+**gestrichelt heißt „noch kein Flug“**.
 
-| Farbe | heißt |
+| Zeichen | heißt |
 | --- | --- |
-| **Orange, gestrichelt** | an diesem Start- oder Übungsplatz steht **noch kein Flug** |
-| **Hellgrün** | Landeplatz, an dem **noch kein Flug** eingetragen ist |
-| **Rot** | Startplatz, an dem schon geflogen wurde |
-| **Blau** | Landeplatz mit Eintrag |
-| **Grün** | Übungsgelände mit Eintrag |
-| **Blitzblau, Karabiner** | Alpin-Ort — immer gleich, weil dort nicht geflogen wird |
+| **Rosa** (mit Fächer, wenn Richtungen eingetragen sind) | Startplatz |
+| **Blau** | Landeplatz |
+| **Grün** | Groundhandling-Platz |
+| **Blitzblau, Karabiner** | Alpin-Ort — nie gestrichelt, weil dort nicht geflogen wird |
+| **Violett, Herz** | Family Spot — nie gestrichelt, weil dort nicht geflogen wird |
+| **gestrichelt** (in der Farbe der Art) | an diesem Start-, Lande- oder Groundhandling-Platz steht **noch kein Flug** |
 
-Ein orangener Punkt wird also von selbst rot (beziehungsweise grün), ein hellgrüner
-Landeplatz von selbst blau, sobald der erste Flug an diesem Ort eingetragen ist. Unter der Karte steht die Legende dazu — sie ist
-der Schlüssel für die Farben; gefiltert wird in der Filterleiste über der Karte.
+Sobald der erste Flug an einem Ort eingetragen ist, wird sein Zeichen von selbst
+durchgezogen; die Farbe bleibt. Ob geflogen oder nicht, hängt damit nicht an der Farbe —
+auch für Menschen mit Rot-Grün-Schwäche eindeutig.
 
-Start- und Übungsplätze ohne Eintrag sind zusätzlich **gestrichelt** gezeichnet, geflogene
-durchgezogen. So hängt der Unterschied nicht allein an der Farbe — Rot und Orange liegen nah
-beieinander, und nicht jedes Auge trennt sie zuverlässig. **Landeplätze** sehen dagegen immer
-gleich aus (durchgezogener Kreis) — ohne Eintrag sind sie nur **hellgrün** statt blau.
+Früher galt eine andere Regel: Start- und Groundhandling-Plätze ohne Flug waren **orange**,
+Landeplätze ohne Flug **hellgrün**. Beides gibt es nicht mehr.
+
+Die **Legende** erklärt genau diese sechs Zeichen. Am PC steht sie in einer Zeile unter der
+Karte. Am Handy fehlt sie dort; stattdessen sitzt unten links in der Karte ein kleiner
+**„?“-Knopf**, der sie als Feld aufklappt (× schließt es wieder).
+
+### Tippflächen und Gruppen
+
+Jedes Ortszeichen sitzt in einem unsichtbaren, größeren Kasten, der den Klick annimmt —
+am PC 34, am Handy 44 Bildpunkte groß. Am Handy sind die Zeichen selbst außerdem etwas
+größer. So trifft auch ein Finger den Ort, ohne genau zielen zu müssen.
+
+**Weit herausgezoomt** (unter Zoomstufe 11, also mehr als ein Tal im Bild) würden sich nahe
+Orte überdecken. Dann werden sie zu einem **dunklen Kreis mit ihrer Anzahl** zusammengefasst;
+ein Klick darauf zoomt so weit hinein, dass sie einzeln zu sehen sind. Wer mit der Maus
+darauf zeigt, sieht die Namen. Der Ort mit offenem Infofeld wird nie zusammengefasst.
 
 ### Das Symbol der Startplätze
 
@@ -381,17 +468,34 @@ Nebeneinanderliegende Richtungen ergeben zusammen einen Fächer — aus *N, NO, 
 ein Viertelkranz von oben nach rechts. Richtungen, bei denen nicht gestartet werden kann,
 werden gar nicht gezeichnet.
 
-**Unverändert bleiben:** Landeplätze, Übungsgelände und Startplätze, bei denen noch keine
+**Unverändert bleiben:** Landeplätze, Groundhandling-Plätze und Startplätze, bei denen noch keine
 Richtung eingetragen ist. Sie sind weiter der schlichte Punkt. Alpin-Orte haben ihren
-Karabiner. Auch Farbe und Strichart
-bleiben, wie sie waren: Die Farbe sagt die Art des Orts, gestrichelt heißt „noch kein Flug“
-(beim Landeplatz stattdessen hellgrün, siehe „Die Farbe der Punkte“) — das gilt für das Symbol genauso wie für den Punkt.
+Karabiner, Family Spots ihr Herz. Für Farbe und Strichart gilt dieselbe Regel wie überall:
+Die Farbe sagt die Art des Orts, gestrichelt heißt „noch kein Flug“ (siehe „Die Farbe der
+Punkte“) — das gilt für das Symbol genauso wie für den Punkt.
 
 ### Auf einen Ort klicken
 
 Ein **Klick auf einen Punkt** öffnet sein **Infofeld** in der Karte: Name, Art, Höhe, wie
 viele Flüge daran hängen, die Startrichtungen und der gespeicherte Text mit seinen
-anklickbaren Links. Jeder Link öffnet sich in einem neuen Fenster. Darin sitzen drei Knöpfe:
+anklickbaren Links. Jeder Link öffnet sich in einem neuen Fenster.
+
+Unter Name und Startrichtungen stehen drei **Abkürzungen**:
+
+- **Hinfahren** — öffnet Google Maps mit der Route zu diesem Ort (am Handy meist gleich in
+  der App).
+- **Wetter** — öffnet Windy genau an diesem Ort (Wind, Böen, Wolken).
+- **Flug hier** — öffnet das Formular „Neuer Flug“, in dem dieser Ort schon eingetragen ist:
+  ein Startplatz als Startplatz, ein Landeplatz als Landeplatz, ein Groundhandling-Platz mit
+  der Art „Groundhandling“. Bei Alpin-Orten und Family Spots fehlt dieser Knopf.
+
+**Am Handy** liegt das Infofeld als **Blatt am unteren Kartenrand** über die ganze Breite.
+Zuerst ist es klein: Name, Art, die drei Abkürzungen und die Knöpfe unten. Ein Tipp auf
+**„Infos und Koordinaten ▾“** — oder ein Wisch am Griff oben nach oben — zeigt alles. Ein
+Wisch nach unten macht es wieder klein, ein zweiter schließt es. Die obere Kartenhälfte
+bleibt frei; ein Tipp dorthin schließt das Blatt ebenfalls.
+
+Ganz unten sitzen drei Knöpfe:
 
 - **Bearbeiten** — öffnet rechts das Formular mit allen Angaben. Von dort aus lässt sich der
   Ort umbenennen, seine Art und den Text ändern, und ein **Klick in die Karte verschiebt
@@ -406,7 +510,15 @@ Google Maps, Komoot und fast jede Karten-App direkt. Der Knopf zeigt kurz ein gr
 und eine Meldung bestätigt, was kopiert wurde. Im Vollbild funktioniert er genauso.
 
 - **Neu anlegen:** „Ort hinzufügen“ (Knopf oben rechts in der Karte), dann in die Karte klicken, Name und Art eintragen, speichern.
-  Das Formular geht sofort auf, damit sich die Stelle auch über die Koordinaten eintragen lässt.
+  Am PC geht das Formular sofort rechts auf, damit sich die Stelle auch über die Koordinaten eintragen lässt.
+  **Am Handy** erscheint stattdessen ein rosa **Fadenkreuz in der Kartenmitte** und unten eine
+  Leiste „Karte schieben, bis das Kreuz auf dem Platz sitzt“ mit dem Knopf **Hier setzen** — man
+  schiebt also die Karte unter das Kreuz, statt mit dem Finger zu zielen. Ein Tipp in die Karte
+  setzt den Punkt weiterhin auch direkt. Danach kommt das Formular als **Blatt von unten**
+  herein und deckt nur die untere Bildschirmhälfte ab; die Karte rückt den neuen Punkt in den
+  freien Teil darüber, wo er sich weiter ziehen lässt. *Ort speichern* und *Abbrechen* bleiben
+  unten im Blatt immer zu sehen. Beim *Bearbeiten* eines Orts kommt das Blatt genauso.
+  Die rosa Hinweiszeile unter der Karte gibt es am Handy nicht.
 - **Ändern:** *Bearbeiten* im Infofeld. Solange du bearbeitest,
   ist der Ort in der Karte gestrichelt eingekreist. *Änderungen speichern* übernimmt alles,
   *Abbrechen* verwirft es.
@@ -466,12 +578,16 @@ Von links nach rechts:
   **W**: Dann bleiben nur die **Startplätze** stehen, an denen bei West gestartet werden
   kann. Mehrere Richtungen heißen „oder“: **SW und W** zeigt jeden Platz, der bei mindestens
   einer der beiden geht. Nochmal antippen nimmt eine Richtung wieder weg. Landeplätze,
-  Übungsgelände und Alpin-Orte haben keine Startrichtung und fallen heraus, sobald hier etwas gewählt ist.
+  Groundhandling-Plätze, Alpin-Orte und Family Spots haben keine Startrichtung und fallen heraus, sobald hier etwas gewählt ist.
 - **Neu oder geflogen** — *Alle* · *Neue* (noch kein Flug im Flugbuch) · *Geflogen* (schon
   mindestens ein Flug dort). *W* + *Neue* heißt also: „neue Startplätze, die bei Westwind
   gehen“.
-- **Zeigen** — *Start*, *Landung*, *Übung*, *Alpin*: welche Arten von Orten zu sehen sind.
-  Anfangs sind alle vier an; ein Klick blendet eine Art aus, ein zweiter wieder ein.
+- **Zeigen** — *Start*, *Landung*, *Groundhandling*, *Alpin*, *Family*: welche Arten von Orten zu sehen sind.
+  **Beim Öffnen sind nur die Orte zum Fliegen an** (*Start*, *Landung*, *Groundhandling*); *Alpin* und
+  *Family* sind aus und werden erst mit einem Klick eingeblendet. Das gilt als Grundzustand —
+  die Filterzeile meldet dann nichts als „eingestellt“, und *Zurücksetzen* kehrt genau dahin
+  zurück. Wer einen Ort einer ausgeblendeten Art speichert (etwa einen neuen Family Spot),
+  dem wird diese Art von selbst eingeblendet, damit der Ort nicht verschwindet. Sonst gilt: ein Klick blendet eine Art aus, ein zweiter wieder ein.
 - **Ort suchen** — schon beim ersten Buchstaben klappt unter dem Feld eine **Liste mit
   passenden Orten** auf, wie man es von vielen Webseiten kennt. Bei „S“ stehen oben die Orte,
   deren Name mit S beginnt, danach die, bei denen ein späteres Wort mit S beginnt („Monte
@@ -483,7 +599,8 @@ Von links nach rechts:
   weil der Filter Orte ausblendet, sagt die Liste das.
 - **Höhe (m)** — ab / bis. Orte, deren Höhe noch nicht bekannt ist, fallen dabei heraus;
   ein kurzer Satz unter der Leiste sagt, wie viele das sind.
-- Ganz rechts **Zurücksetzen** (alle Orte wieder sichtbar).
+- Ganz rechts **Zurücksetzen** (zurück zum Grundzustand: alle Orte zum Fliegen sichtbar,
+  Alpin und Family aus).
 
 Die Leiste steht **immer in einer einzigen Zeile** — egal, was eingestellt ist. Reicht die
 Breite der Karte dafür nicht (Handy, schmales Fenster oder wenn rechts das Formular offen
@@ -495,15 +612,35 @@ passen. Wer die Treffer sehen will, nimmt den Knopf mit der Kartennadel unten re
 nicht; beim nächsten Laden der Seite sind wieder alle Orte da.
 
 Zugeklappt (etwa auf dem **Handy**) zeigt die Leiste nur die Zeile **Filter**. Ein Tipp
-darauf klappt sie auf und wieder zu. Ist etwas eingestellt, steht in der Zeile kurz, was
+darauf klappt sie auf und wieder zu. Aufgeklappt liegt der Filter als **Feld über der
+Karte**, statt sie nach unten aus dem Bild zu schieben. Unten im Feld stehen *Zurücksetzen*
+und ein großer Knopf **„7 Orte zeigen“** — die Zahl sagt gleich, wie viele Orte zum Filter
+passen („Kein Ort passt“, wenn keiner); ein Tipp darauf schließt den Filter. Ist etwas eingestellt, steht in der Zeile kurz, was
 gilt — etwa „W · neu“. Ein Ort aus der Suchliste klappt die Leiste wieder zu, damit die
 Karte frei ist.
 
 **Ort hinzufügen** sitzt als Knopf **oben rechts in der Karte**. Solange ein Ort gesetzt
-wird, ist er rot und heißt *Abbrechen*. Im Vollbild beendet er das Vollbild, weil das
+wird, ist er rot und heißt *Abbrechen*. Am Handy ist er ein **runder rosa Knopf mit +**
+(beim Setzen ein dunkler mit ×), damit er weniger Karte verdeckt. Im Vollbild beendet er das Vollbild, weil das
 Formular neben der Karte steht.
 
-Die **Legende unter der Karte** erklärt nur die Farben; gefiltert wird in der Leiste.
+Die **Legende unter der Karte** erklärt nur die Zeichen; gefiltert wird in der Leiste.
+
+### Karte oder Liste
+
+Oben in der Kachel schaltet **Karte | Liste** um. Die **Liste** steht an der Stelle der Karte,
+gleich hoch, und zeigt dieselben Orte — **der Filter gilt auch hier**. Jede Zeile hat das
+Kartenzeichen des Orts, den Namen und darunter Art, Höhe, Anzahl Flüge und Startrichtungen.
+
+Sortiert wird oben nach **Name** (Grundeinstellung), **Flüge** (meiste zuerst, die Zahl
+steht rechts), **Höhe** (höchste zuerst) oder **Entfernung** (nächste zuerst, die Kilometer
+stehen rechts, Luftlinie). Für „Entfernung“ fragt der Browser einmal nach deinem Standort;
+er wird nur dafür verwendet und nirgends gespeichert. Ohne Erlaubnis bleibt die bisherige
+Sortierung, und eine Meldung sagt warum.
+
+Ein Tipp auf einen Ort schaltet zur Karte, schiebt sie dorthin und öffnet sein Infofeld.
+Solange ein Ort angelegt oder bearbeitet wird, lässt sich nicht zur Liste wechseln. Beim
+Neuladen steht wieder die Karte da.
 
 ### Vollbild
 
@@ -529,7 +666,10 @@ Ausrichtung, darunter der **Hang mit Winkel** für die Neigung. Ein Klick schalt
 Schicht ein — der Knopf wird rosa, und **ganz oben in der Karte**, rechts neben den
 Zoomknöpfen, erscheint nur ihre Legende, ganz klein, ohne Überschrift und ohne Kasten direkt
 auf der Karte (ein weißer Rand um die Schrift hält sie lesbar) (die Windrose ist nur mit N, O, S und W beschriftet). Ein zweiter
-Klick auf denselben Knopf schaltet die Schicht wieder aus.
+Klick auf denselben Knopf schaltet die Schicht wieder aus. Weil es am Handy kein
+Darüberfahren mit der Maus gibt, sagt nach jedem Klick eine kurze Meldung unten, was
+passiert ist („Hangneigung eingeblendet.“) — ist die Karte zu weit weg, mit dem Hinweis,
+näher heranzuzoomen.
 **Beide Schichten können gleichzeitig an sein**; dann stehen die beiden Legenden
 nebeneinander, und die Ausrichtung scheint unter der Neigung durch. Beim Öffnen der Seite
 ist beides aus.
@@ -595,7 +735,7 @@ dem Ort über *Ort speichern* beziehungsweise *Änderungen speichern*.
 Die gewählten Richtungen stehen danach im Kartensymbol, im Kästchen, das
 beim Zeigen auf den Punkt in der Karte aufgeht, und im Infofeld des Orts. Über dieselbe
 Windrose lässt sich im Filter suchen, wo bei einer bestimmten Richtung gestartet werden kann. Wird ein Ort auf **Landeplatz**,
-**Übungsgelände** oder **Alpin** umgestellt, verschwindet die Windrose und die Richtungen werden beim
+**Groundhandling** oder **Alpin** umgestellt, verschwindet die Windrose und die Richtungen werden beim
 Speichern geleert — dort gibt es keine Startrichtung.
 
 Fehlt die Spalte `dirs` in der Datenbank noch, steht an der Stelle der Windrose ein Hinweis,
@@ -670,7 +810,7 @@ Zu jedem Teil steht daneben, bei wie vielen Flügen es dabei war und wie viel Fl
 zusammenkommt. Die Klasse eines Schirms lässt sich in der Liste jederzeit umstellen und
 wird sofort gespeichert.
 
-Löschen geht mit dem × — nur, wenn kein Flug mehr dieses Teil verwendet, und immer mit
+Löschen geht mit dem **Papierkorb** am Zeilenende (mit etwas Abstand zum Rest) — nur, wenn kein Flug mehr dieses Teil verwendet, und immer mit
 Rückfrage. Weil Flüge den **Namen** speichern (siehe „Datenbank“), gibt es kein Umbenennen:
 ein umbenanntes Teil wäre für die alten Flüge ein anderes.
 
@@ -710,6 +850,13 @@ sie zeigt weiter das laufende Jahr und die Gesamtsumme.
 
 Groundhandling zählt wie überall nicht als Flugzeit: Es steht nicht im Säulenbild und nicht
 im Satz darunter, in der Auswertung erscheint es aber als eigene Art des Flugs.
+
+## Schrift und Farben
+
+Die kleinen Beschriftungen in Großbuchstaben (über Feldern, Spalten und Kennzahlen) sind
+11 Pixel groß, das Grau für Nebensachen ist `#55667A`. Beides wurde im Dezember 2026 etwas
+größer bzw. dunkler, damit es auch draußen in der Sonne lesbar bleibt. Die winzigen
+Legenden direkt auf der Karte sind davon ausgenommen.
 
 ## Festgelegte Regeln
 
